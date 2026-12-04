@@ -1,0 +1,91 @@
+@import 'tailwindcss';
+
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: #f4f7f4;
+}
+
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+
+.panel {
+  border: 1px solid #e1e8e3;
+  border-radius: 0.75rem;
+  background: #fff;
+  padding: 1rem;
+  box-shadow: 0 1px 2px rgba(16, 43, 40, 0.025);
+}
+
+.panel-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.panel-heading h3 { font-size: 0.82rem; font-weight: 700; color: #29453e; }
+.panel-heading p { margin-top: 0.2rem; font-size: 0.625rem; color: #88978f; }
+.link-button { display: flex; align-items: center; gap: 0.35rem; white-space: nowrap; font-size: 0.65rem; font-weight: 700; color: #4e7949; }
+
+.btn-primary, .btn-secondary {
+  display: inline-flex;
+  height: 2.35rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.5rem;
+  padding: 0 0.9rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+}
+.btn-primary { background: #183d35; color: white; border: 1px solid #183d35; }
+.btn-primary:hover { background: #214c43; }
+.btn-secondary { border: 1px solid #dbe4df; background: white; color: #4d645c; }
+.select { height: 2.15rem; border: 1px solid #dfe6e2; border-radius: 0.45rem; background: white; padding: 0 1.8rem 0 0.7rem; font-size: 0.65rem; color: #61736c; outline: none; }
+
+.eco-map {
+  background-color: #e9eee8;
+  background-image:
+    linear-gradient(28deg, transparent 44%, rgba(103, 133, 111, .18) 45%, rgba(103, 133, 111, .18) 47%, transparent 48%),
+    linear-gradient(115deg, transparent 48%, rgba(255,255,255,.75) 49%, rgba(255,255,255,.75) 52%, transparent 53%),
+    radial-gradient(ellipse at 20% 15%, #d1dfca 0 8%, transparent 9%),
+    radial-gradient(ellipse at 75% 66%, #cadcc4 0 13%, transparent 14%),
+    radial-gradient(ellipse at 54% 30%, #d5e2cf 0 11%, transparent 12%);
+}
+.eco-map::before, .eco-map::after {
+  content: "";
+  position: absolute;
+  width: 130%;
+  height: 2px;
+  background: rgba(255,255,255,.9);
+  transform: rotate(-14deg);
+  left: -15%;
+  top: 48%;
+  box-shadow: 0 32px 0 rgba(255,255,255,.75), 0 -48px 0 rgba(255,255,255,.72), 0 83px 0 rgba(255,255,255,.6);
+}
+.eco-map::after { transform: rotate(52deg); top: 35%; }
+.map-pin {
+  position: absolute;
+  z-index: 2;
+  width: 18px;
+  height: 18px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 3px solid white;
+  box-shadow: 0 2px 5px rgba(19,50,43,.25);
+}
+.map-pin span { display: block; width: 4px; height: 4px; margin: 4px; border-radius: 50%; background: white; }
+.map-pin-green { background: #669e5d; }
+.map-pin-orange { background: #eaa259; }
+.map-pin-red { background: #db614c; }
+
+@media (max-width: 640px) {
+  .btn-primary, .btn-secondary { padding: 0 .65rem; }
+}

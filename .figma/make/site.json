@@ -1,0 +1,10 @@
+{
+  "description": "Monitors satellite imagery with interactive maps, audit modules, citizen reporting, and dashboards for technical and executive users with admin controls.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}

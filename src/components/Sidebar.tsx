@@ -1,0 +1,102 @@
+import React from "react";
+import { Icon, type IconName } from "./Icon";
+import { LogOut } from "lucide-react";
+
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: IconName;
+}
+
+export interface SidebarProps {
+  navigation: NavItem[];
+  active: string;
+  setActive: (id: string) => void;
+  usuario?: {
+    nombre: string;
+    rol?: string;
+  };
+  onLogout?: () => void;
+}
+
+export const Sidebar: React.FC<SidebarProps> = ({
+  navigation,
+  active,
+  setActive,
+  usuario,
+  onLogout,
+}) => {
+  const nombreCompleto = usuario?.nombre || "Ana Perdomo Avila";
+  const iniciales =
+    nombreCompleto
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((word) => word[0])
+      .join("")
+      .toUpperCase() || "AP";
+
+  return (
+    <aside className="w-64 bg-[#0d1a15] border-r border-[#1a3329] flex flex-col justify-between min-h-screen p-4 shrink-0">
+      <div className="space-y-6">
+        <div className="flex items-center gap-2 px-2">
+          <span className="text-xl font-bold text-white tracking-wide">
+            Eco Sat
+          </span>
+        </div>
+
+        <nav className="space-y-1">
+          {navigation.map((item) => {
+            const isActive = active === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => setActive(item.id)}
+                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors cursor-pointer text-left ${
+                  isActive
+                    ? "bg-[#5cb838] text-[#0d180b] font-bold"
+                    : "text-emerald-100/80 hover:bg-[#172d24] hover:text-white"
+                }`}
+              >
+                <span className="w-4 h-4 shrink-0 flex items-center justify-center">
+                  <Icon name={item.icon} />
+                </span>
+                <span className="truncate">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Tarjeta de usuario limpia: al dar clic cierra sesión directamente */}
+      <div className="mt-auto p-2">
+        <button
+          type="button"
+          onClick={() => onLogout?.()}
+          title="Haz clic para cerrar sesión"
+          className="w-full bg-[#172d24] hover:bg-red-950/40 border border-[#234233] hover:border-red-500/40 rounded-2xl p-3 flex items-center justify-between transition-all group cursor-pointer text-left"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-10 h-10 rounded-full bg-[#d2e7d3] text-[#142920] font-bold text-sm flex items-center justify-center shrink-0 shadow-sm">
+              {iniciales}
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-bold text-white truncate leading-tight group-hover:text-red-200">
+                {nombreCompleto}
+              </p>
+              <p className="text-xs text-emerald-300/70 truncate mt-0.5 group-hover:text-red-300/70">
+                {usuario?.rol || "Administradora"}
+              </p>
+            </div>
+          </div>
+
+          <LogOut className="w-4 h-4 text-emerald-400/70 group-hover:text-red-400 transition-colors shrink-0" />
+        </button>
+      </div>
+    </aside>
+  );
+};
+
+export default Sidebar;
