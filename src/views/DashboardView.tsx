@@ -134,7 +134,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
 
     setIncidencias((prev) =>
       prev.map((item) => {
-        const delta = Math.floor(Math.random() * 21) - 10; // -10 a +10 para picos tipo montaña
+        const delta = Math.floor(Math.random() * 21) - 10;
         const nuevoTotal = Math.max(20, Math.min(98, item.total + delta));
         const nuevasCriticas = Math.max(3, Math.min(24, Math.round(nuevoTotal * 0.2)));
         return { ...item, total: nuevoTotal, criticas: nuevasCriticas };
@@ -144,7 +144,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
     setEstadoSistema((prev) =>
       prev.map((srv) => {
         if (srv.label === "Satélites conectados") return srv;
-        const delta = Math.floor(Math.random() * 7) - 3; // -3 a +3 en tiempo real
+        const delta = Math.floor(Math.random() * 7) - 3;
         const nuevoPct = Math.max(68, Math.min(100, srv.porcentaje + delta));
         const nuevoColor =
           srv.label === "Almacenamiento"
@@ -159,7 +159,6 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
     setTimeout(() => setPulsandoLive(false), 650);
   };
 
-  // Tiempo real: actualiza barras y línea de montaña cada 2.4 segundos
   useEffect(() => {
     const intervalo = setInterval(() => {
       actualizarDatosEnVivo();
@@ -167,7 +166,6 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
     return () => clearInterval(intervalo);
   }, []);
 
-  // Coordenadas normalizadas (0..600 en X, 0..160 en Y) para la línea tipo montaña
   const svgWidth = 600;
   const svgHeight = 160;
   const puntosMontana = incidencias.map((item, idx) => {
@@ -186,9 +184,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
       : "";
 
   return (
-    <div className="space-y-6">
-
-
+    <div className="space-y-6 w-full min-w-0">
       <style>{`
         @keyframes ecosatFloat {
           0%, 100% {
@@ -228,17 +224,16 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
         }
       `}</style>
 
-
       {/* Encabezado Principal */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
+        <div className="min-w-0">
           <span className="text-xs font-bold text-gray-400 tracking-wider uppercase">
             ECO SAT / PLATAFORMA
           </span>
-          <h1 className="text-3xl font-bold text-[#14231f] mt-0.5">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#14231f] mt-0.5 leading-tight">
             Panel de control principal
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-xs sm:text-sm text-gray-500 mt-1">
             Resumen en tiempo real del monitoreo territorial, alertas de cambio de suelo e indicadores de red.
           </p>
         </div>
@@ -246,7 +241,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
         <button
           type="button"
           onClick={actualizarDatosEnVivo}
-          className="bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm flex items-center gap-2 cursor-pointer self-start md:self-auto"
+          className="bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm flex items-center justify-center gap-2 cursor-pointer w-full sm:w-auto md:self-auto shrink-0"
         >
           <span className={pulsandoLive ? "animate-spin inline-block" : "inline-block"}>
             🔄
@@ -255,15 +250,14 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
         </button>
       </div>
 
-
-      {/* 4 Tarjetas de Resumen Superior con interacción más notoria */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 py-2">
+      {/* 4 Tarjetas de Resumen Superior */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 py-1 sm:py-2">
         <div
           onClick={() => onNavigate && onNavigate("denuncias")}
-          className="ecosat-kpi-1 bg-white p-5 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:rotate-[0.6deg] hover:shadow-xl hover:border-rose-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
+          className="ecosat-kpi-1 bg-white p-4 sm:p-5 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between gap-3 min-w-0 transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:rotate-[0.6deg] hover:shadow-xl hover:border-rose-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
         >
-          <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-rose-500">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-rose-500 truncate">
               ALERTAS ACTIVAS
             </p>
             <h3 className="text-2xl font-bold text-rose-600 mt-1 transition-transform duration-300 group-hover:translate-x-1">
@@ -273,17 +267,17 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
               Requieren atención inmediata
             </p>
           </div>
-          <span className="text-3xl p-3 bg-rose-50 rounded-2xl text-rose-600 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:shadow-md">
+          <span className="text-2xl sm:text-3xl p-2.5 sm:p-3 bg-rose-50 rounded-2xl text-rose-600 shrink-0 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:shadow-md">
             ⚠️
           </span>
         </div>
 
         <div
           onClick={() => onNavigate && onNavigate("parcelas")}
-          className="ecosat-kpi-2 bg-white p-5 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:-rotate-[0.6deg] hover:shadow-xl hover:border-emerald-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
+          className="ecosat-kpi-2 bg-white p-4 sm:p-5 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between gap-3 min-w-0 transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:-rotate-[0.6deg] hover:shadow-xl hover:border-emerald-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
         >
-          <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-emerald-600">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-emerald-600 truncate">
               ÁREA MONITOREADA
             </p>
             <h3 className="text-2xl font-bold text-[#14231f] mt-1 transition-transform duration-300 group-hover:translate-x-1">
@@ -293,17 +287,17 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
               Cobertura Uruapan - Zamora
             </p>
           </div>
-          <span className="text-3xl p-3 bg-emerald-50 rounded-2xl text-emerald-700 transition-all duration-300 group-hover:scale-125 group-hover:-rotate-12 group-hover:shadow-md">
+          <span className="text-2xl sm:text-3xl p-2.5 sm:p-3 bg-emerald-50 rounded-2xl text-emerald-700 shrink-0 transition-all duration-300 group-hover:scale-125 group-hover:-rotate-12 group-hover:shadow-md">
             🗺️
           </span>
         </div>
 
         <div
           onClick={() => onNavigate && onNavigate("monitor")}
-          className="ecosat-kpi-3 bg-white p-5 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:rotate-[0.6deg] hover:shadow-xl hover:border-amber-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
+          className="ecosat-kpi-3 bg-white p-4 sm:p-5 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between gap-3 min-w-0 transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:rotate-[0.6deg] hover:shadow-xl hover:border-amber-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
         >
-          <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-amber-600">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-amber-600 truncate">
               EXPEDIENTES ABIERTOS
             </p>
             <h3 className="text-2xl font-bold text-[#14231f] mt-1 transition-transform duration-300 group-hover:translate-x-1">
@@ -313,17 +307,17 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
               3 procesos de auditoría en curso
             </p>
           </div>
-          <span className="text-3xl p-3 bg-amber-50 rounded-2xl text-amber-600 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:shadow-md">
+          <span className="text-2xl sm:text-3xl p-2.5 sm:p-3 bg-amber-50 rounded-2xl text-amber-600 shrink-0 transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:shadow-md">
             📂
           </span>
         </div>
 
         <div
           onClick={() => onNavigate && onNavigate("satelital")}
-          className="ecosat-kpi-4 bg-white p-5 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:-rotate-[0.6deg] hover:shadow-xl hover:border-blue-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
+          className="ecosat-kpi-4 bg-white p-4 sm:p-5 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between gap-3 min-w-0 transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:-rotate-[0.6deg] hover:shadow-xl hover:border-blue-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
         >
-          <div>
-            <p className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-blue-600">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-blue-600 truncate">
               IMÁGENES PROCESADAS
             </p>
             <h3 className="text-2xl font-bold text-[#14231f] mt-1 transition-transform duration-300 group-hover:translate-x-1">
@@ -333,37 +327,37 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
               Últimos 30 días
             </p>
           </div>
-          <span className="text-3xl p-3 bg-blue-50 rounded-2xl text-blue-600 transition-all duration-300 group-hover:scale-125 group-hover:-rotate-12 group-hover:shadow-md">
+          <span className="text-2xl sm:text-3xl p-2.5 sm:p-3 bg-blue-50 rounded-2xl text-blue-600 shrink-0 transition-all duration-300 group-hover:scale-125 group-hover:-rotate-12 group-hover:shadow-md">
             🛰️
           </span>
         </div>
       </div>
 
       {/* Bloque Central: Mapa Monitoreo + Alertas Recientes Flotantes */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-0">
         {/* Mapa Interactivo de Monitoreo Territorial (2 Columnas) */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-5 space-y-3">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <h2 className="text-lg font-bold text-[#14231f]">
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-4 sm:p-5 space-y-3 min-w-0">
+          <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-[#14231f] leading-snug">
                 Monitoreo territorial (Uruapan, Tancítaro, Zamora, Jacona)
               </h2>
-              <p className="text-xs text-gray-400">
-                Haz clic en los marcadores para inspeccionar la alerta satelital en vivo.
+              <p className="text-xs text-gray-400 mt-0.5">
+                Haz clic o toca los marcadores para inspeccionar la alerta satelital en vivo.
               </p>
             </div>
             {onNavigate && (
               <button
                 type="button"
                 onClick={() => onNavigate("mapa")}
-                className="text-xs font-bold text-[#5cb838] hover:text-[#4ea22e] flex items-center gap-1 transition cursor-pointer"
+                className="text-xs font-bold text-[#5cb838] hover:text-[#4ea22e] flex items-center gap-1 transition cursor-pointer shrink-0"
               >
                 Abrir mapa →
               </button>
             )}
           </div>
 
-          <div className="h-[380px] w-full rounded-2xl overflow-hidden border border-gray-200 relative z-0">
+          <div className="h-[280px] sm:h-[350px] lg:h-[380px] w-full rounded-2xl overflow-hidden border border-gray-200 relative z-0">
             <MapContainer
               center={[19.418, -102.052]}
               zoom={10}
@@ -378,7 +372,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
               />
 
               <Marker position={[19.418, -102.052]} icon={iconoCritico}>
-                <Popup className="custom-ecosat-popup min-w-[300px]">
+                <Popup className="custom-ecosat-popup max-w-[260px] sm:min-w-[300px]">
                   <div className="p-1 space-y-3">
                     <div className="flex items-center justify-between gap-2 border-b border-gray-100 pb-2">
                       <span className="bg-rose-600 text-white font-extrabold text-[11px] px-3 py-1 rounded-full uppercase tracking-wider animate-pulse flex items-center gap-1">
@@ -471,15 +465,14 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
           </div>
         </div>
 
-
         {/* Alertas Recientes Flotantes (1 Columna) */}
-        <div className="bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-5 space-y-4 flex flex-col justify-between">
+        <div className="bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-4 sm:p-5 space-y-4 flex flex-col justify-between min-w-0">
           <div>
-            <div className="flex items-center justify-between mb-3">
-              <h2 className="text-lg font-bold text-[#14231f]">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h2 className="text-base sm:text-lg font-bold text-[#14231f]">
                 Alertas recientes
               </h2>
-              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full">
+              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-full shrink-0">
                 ● En vivo
               </span>
             </div>
@@ -489,11 +482,11 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
                 <div
                   key={alerta.id}
                   onClick={() => onNavigate && onNavigate("denuncias")}
-                  className={`p-3 rounded-xl border shadow-sm transition-all duration-300 hover:shadow-lg hover:scale-[1.015] cursor-pointer space-y-1 ${alerta.cardClass} ${alerta.delayClass}`}
+                  className={`p-3 rounded-xl border shadow-sm transition-all duration-300 hover:shadow-lg hover:scale-[1.015] cursor-pointer space-y-1 min-w-0 ${alerta.cardClass} ${alerta.delayClass}`}
                 >
-                  <div className="flex items-center justify-between text-[11px] gap-2">
+                  <div className="flex items-center justify-between text-[10px] sm:text-[11px] gap-2">
                     <span
-                      className={`font-extrabold px-2 py-0.5 rounded-md uppercase ${alerta.badgeClass}`}
+                      className={`font-extrabold px-2 py-0.5 rounded-md uppercase shrink-0 ${alerta.badgeClass}`}
                     >
                       {alerta.nivel}
                     </span>
@@ -501,7 +494,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
                       {alerta.zonaTiempo}
                     </span>
                   </div>
-                  <p className="text-xs font-bold text-[#14231f] pt-1">
+                  <p className="text-xs font-bold text-[#14231f] pt-1 leading-snug">
                     {alerta.titulo}
                   </p>
                 </div>
@@ -511,44 +504,39 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
         </div>
       </div>
 
-
-
-
-
       {/* Bloque Inferior: Incidencias Detectadas con Línea Tipo Montaña + Estado del Sistema en Tiempo Real */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 min-w-0">
         {/* Componente 1: Incidencias detectadas (en tiempo real) */}
-        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-5 space-y-4">
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <div>
-              <h2 className="text-lg font-bold text-[#14231f]">
+        <div className="lg:col-span-2 bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-4 sm:p-5 space-y-4 min-w-0">
+          <div className="flex items-start sm:items-center justify-between gap-2 flex-wrap">
+            <div className="min-w-0">
+              <h2 className="text-base sm:text-lg font-bold text-[#14231f]">
                 Incidencias detectadas (en tiempo real)
               </h2>
               <button
                 type="button"
                 onClick={() => setMostrarTendenciaCritica((prev) => !prev)}
-                className="text-xs font-semibold text-gray-500 hover:text-[#14231f] flex items-center gap-1.5 mt-0.5 cursor-pointer"
+                className="text-xs font-semibold text-gray-500 hover:text-[#14231f] flex items-center gap-1.5 mt-0.5 cursor-pointer text-left"
               >
-                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block animate-pulse" />
+                <span className="w-2.5 h-2.5 rounded-full bg-rose-500 inline-block animate-pulse shrink-0" />
                 <span>
                   Línea de Tendencia Crítica ({mostrarTendenciaCritica ? "Visible" : "Oculta"})
                 </span>
               </button>
             </div>
 
-            <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5">
+            <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold flex items-center gap-1.5 shrink-0">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping" />
               Sincronizando satélite
             </span>
           </div>
 
-          <div className="relative h-60 pt-8 pb-2 px-2 border-b border-gray-100">
-            {/* Línea tipo montaña que sube y baja siguiendo los datos */}
+          <div className="relative h-56 sm:h-60 pt-8 pb-2 px-1 sm:px-2 border-b border-gray-100 min-w-0">
             {mostrarTendenciaCritica && (
               <svg
                 viewBox={`0 0 ${svgWidth} ${svgHeight}`}
                 preserveAspectRatio="none"
-                className="pointer-events-none absolute inset-x-2 bottom-7 h-40 w-[calc(100%-1rem)] z-10 overflow-visible"
+                className="pointer-events-none absolute inset-x-1 sm:inset-x-2 bottom-7 h-36 sm:h-40 w-[calc(100%-0.5rem)] sm:w-[calc(100%-1rem)] z-10 overflow-visible"
               >
                 <defs>
                   <linearGradient id="ecosatMountainGrad" x1="0" y1="0" x2="0" y2="1">
@@ -573,7 +561,7 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
               </svg>
             )}
 
-            <div className="relative z-20 h-full flex items-end justify-between gap-3">
+            <div className="relative z-20 h-full flex items-end justify-between gap-1.5 sm:gap-3">
               {incidencias.map((item) => {
                 const alturaPorcentaje = Math.max(18, item.total);
                 const esSeleccionado = mesActivo === item.mes;
@@ -583,35 +571,38 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
                     key={item.mes}
                     onMouseEnter={() => setMesActivo(item.mes)}
                     onMouseLeave={() => setMesActivo(null)}
-                    className="flex-1 flex flex-col items-center justify-end h-full gap-1.5 group cursor-pointer relative"
+                    onClick={() =>
+                      setMesActivo((prev) => (prev === item.mes ? null : item.mes))
+                    }
+                    className="flex-1 flex flex-col items-center justify-end h-full gap-1 sm:gap-1.5 group cursor-pointer relative min-w-0"
                   >
                     {esSeleccionado && (
-                      <div className="bg-[#14231f] text-white text-[10px] font-bold px-2.5 py-1 rounded-lg shadow-lg whitespace-nowrap -translate-y-1 transition-all z-30">
+                      <div className="bg-[#14231f] text-white text-[10px] font-bold px-2 py-1 rounded-lg shadow-lg whitespace-nowrap -translate-y-1 transition-all z-30">
                         Total: {item.total} · Críticas: {item.criticas}
                       </div>
                     )}
 
-                    <span className="text-xs font-extrabold text-[#14231f] transition-all duration-500">
+                    <span className="text-[11px] sm:text-xs font-extrabold text-[#14231f] transition-all duration-500">
                       {item.total}
                     </span>
 
                     {mostrarTendenciaCritica && (
                       <span
                         title={`${item.criticas} alertas críticas en ${item.mes}`}
-                        className="w-3 h-3 rounded-full bg-rose-500 border-2 border-white shadow-sm transition-transform duration-300 group-hover:scale-125 z-20"
+                        className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-rose-500 border-2 border-white shadow-sm transition-transform duration-300 group-hover:scale-125 z-20 shrink-0"
                       />
                     )}
 
                     <div
                       style={{ height: `${alturaPorcentaje}%` }}
-                      className={`w-full max-w-[44px] rounded-t-xl transition-all duration-700 ease-out ${
+                      className={`w-full max-w-[32px] sm:max-w-[44px] rounded-t-xl transition-all duration-700 ease-out ${
                         esSeleccionado
                           ? "bg-[#14231f] shadow-md -translate-y-1 scale-[1.04]"
                           : "bg-[#4b7c44] group-hover:bg-[#5cb838] group-hover:-translate-y-1"
                       }`}
                     />
 
-                    <span className="text-xs font-semibold text-gray-500">
+                    <span className="text-[10px] sm:text-xs font-semibold text-gray-500">
                       {item.mes}
                     </span>
                   </div>
@@ -621,21 +612,14 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
           </div>
         </div>
 
-
-
-
-
-
-        
-
         {/* Componente 2: Estado del sistema con barritas moviéndose en tiempo real */}
-        <div className="bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-5 flex flex-col justify-between space-y-4">
+        <div className="bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0">
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-[#14231f]">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-base sm:text-lg font-bold text-[#14231f]">
                 Estado del sistema
               </h2>
-              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+              <span className="text-[11px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1 shrink-0">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-ping" />
                 Tiempo real
               </span>
@@ -644,9 +628,9 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
             <div className="space-y-3.5">
               {estadoSistema.map((servicio) => (
                 <div key={servicio.label} className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-gray-700">{servicio.label}</span>
-                    <span className="text-[#14231f] font-mono transition-all duration-500">
+                  <div className="flex items-center justify-between text-xs font-bold gap-2">
+                    <span className="text-gray-700 truncate">{servicio.label}</span>
+                    <span className="text-[#14231f] font-mono transition-all duration-500 shrink-0">
                       {servicio.porcentaje}%
                     </span>
                   </div>
@@ -661,9 +645,9 @@ export function DashboardView({ onNavigate }: DashboardViewProps) {
             </div>
           </div>
 
-          <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs">
-            <span className="text-gray-400 font-medium">Servidor: GeoServer WMS</span>
-            <span className="font-bold text-[#5cb838] flex items-center gap-1">
+          <div className="pt-3 border-t border-gray-100 flex items-center justify-between text-xs gap-2">
+            <span className="text-gray-400 font-medium truncate">Servidor: GeoServer WMS</span>
+            <span className="font-bold text-[#5cb838] flex items-center gap-1 shrink-0">
               <span className="w-2 h-2 rounded-full bg-[#5cb838] animate-pulse" />
               100% Óptimo
             </span>

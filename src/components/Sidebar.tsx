@@ -1,6 +1,6 @@
 import React from "react";
 import { Icon, type IconName } from "./Icon";
-import { LogOut } from "lucide-react";
+import { LogOut, X } from "lucide-react";
 
 export interface NavItem {
   id: string;
@@ -17,6 +17,7 @@ export interface SidebarProps {
     rol?: string;
   };
   onLogout?: () => void;
+  onCloseMobile?: () => void;
 }
 
 export const Sidebar: React.FC<SidebarProps> = ({
@@ -25,6 +26,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
   setActive,
   usuario,
   onLogout,
+  onCloseMobile,
 }) => {
   const nombreCompleto = usuario?.nombre || "Ana Perdomo Avila";
   const iniciales =
@@ -37,54 +39,67 @@ export const Sidebar: React.FC<SidebarProps> = ({
       .toUpperCase() || "AP";
 
   return (
-    <aside className="w-64 bg-[#0d1a15] border-r border-[#1a3329] flex flex-col justify-between min-h-screen p-4 shrink-0">
+    <aside className="w-64 h-screen lg:min-h-screen lg:sticky lg:top-0 bg-[#0d1a15] border-r border-[#1a3329] flex flex-col justify-between p-4 shrink-0 overflow-y-auto">
       <div className="space-y-6">
         {/* Cabecera con Logotipo Oficial EcoSat */}
-        <div className="flex items-center gap-2.5 px-2 py-1">
-          <div className="w-9 h-9 rounded-xl bg-[#5cb838]/15 border border-[#5cb838]/40 flex items-center justify-center shrink-0 shadow-sm">
-            <svg
-              viewBox="0 0 36 36"
-              className="w-6 h-6"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-label="Logo Eco Sat"
-            >
-              {/* Órbita satelital */}
-              <ellipse
-                cx="18"
-                cy="18"
-                rx="14"
-                ry="6.5"
-                transform="rotate(-24 18 18)"
-                stroke="#9be17d"
-                strokeWidth="1.6"
-                strokeDasharray="3 2"
-              />
-              {/* Hoja agrícola central */}
-              <path
-                d="M18 9C22.8 12.2 25 16.4 25 20.5C25 24.4 21.9 27 18 27C14.1 27 11 24.4 11 20.5C11 16.4 13.2 12.2 18 9Z"
-                fill="#5cb838"
-              />
-              {/* Nervadura de la hoja */}
-              <path
-                d="M18 12.5V25M18 19L21.5 16.5M18 21.5L14.8 19"
-                stroke="#0e1a16"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-              />
-              {/* Satélite en órbita */}
-              <circle cx="29" cy="11.5" r="2.6" fill="#d9f99d" />
-            </svg>
+        <div className="flex items-center justify-between gap-2 px-2 py-1">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-[#5cb838]/15 border border-[#5cb838]/40 flex items-center justify-center shrink-0 shadow-sm">
+              <svg
+                viewBox="0 0 36 36"
+                className="w-6 h-6"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                aria-label="Logo Eco Sat"
+              >
+                {/* Órbita satelital */}
+                <ellipse
+                  cx="18"
+                  cy="18"
+                  rx="14"
+                  ry="6.5"
+                  transform="rotate(-24 18 18)"
+                  stroke="#9be17d"
+                  strokeWidth="1.6"
+                  strokeDasharray="3 2"
+                />
+                {/* Hoja agrícola central */}
+                <path
+                  d="M18 9C22.8 12.2 25 16.4 25 20.5C25 24.4 21.9 27 18 27C14.1 27 11 24.4 11 20.5C11 16.4 13.2 12.2 18 9Z"
+                  fill="#5cb838"
+                />
+                {/* Nervadura de la hoja */}
+                <path
+                  d="M18 12.5V25M18 19L21.5 16.5M18 21.5L14.8 19"
+                  stroke="#0e1a16"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+                {/* Satélite en órbita */}
+                <circle cx="29" cy="11.5" r="2.6" fill="#d9f99d" />
+              </svg>
+            </div>
+
+            <div className="leading-tight min-w-0">
+              <span className="text-lg font-extrabold tracking-tight text-white block truncate">
+                Eco Sat
+              </span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-[#9be17d] block truncate">
+                Monitoreo Ambiental
+              </span>
+            </div>
           </div>
 
-          <div className="leading-tight min-w-0">
-            <span className="text-lg font-extrabold tracking-tight text-white block truncate">
-              Eco Sat
-            </span>
-            <span className="text-[10px] font-semibold uppercase tracking-widest text-[#9be17d] block truncate">
-              Monitoreo Ambiental
-            </span>
-          </div>
+          {onCloseMobile && (
+            <button
+              type="button"
+              onClick={onCloseMobile}
+              aria-label="Cerrar menú"
+              className="lg:hidden p-1.5 rounded-lg text-emerald-200/80 hover:text-white hover:bg-[#172d24] transition cursor-pointer shrink-0"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         <nav className="space-y-1">
@@ -112,7 +127,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </div>
 
       {/* Tarjeta de usuario: al dar clic cierra sesión directamente */}
-      <div className="mt-auto p-2">
+      <div className="mt-6 pt-2">
         <button
           type="button"
           onClick={() => onLogout?.()}

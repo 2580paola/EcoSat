@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { MapContainer, TileLayer, Polygon, Marker, Popup, useMap, useMapEvents } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
@@ -101,10 +101,21 @@ function MapController({
     if (targetView) {
       map.setView(targetView.center, targetView.zoom);
     }
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       map.invalidateSize();
-    }, 200);
+    }, 180);
+    return () => clearTimeout(timer);
   }, [map, targetView]);
+
+  useEffect(() => {
+    const container = map.getContainer();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      map.invalidateSize();
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, [map]);
 
   return null;
 }
@@ -547,6 +558,7 @@ export function MapaView() {
     seq: number;
   } | null>(null);
   const [currentZoom, setCurrentZoom] = useState<number>(initialZoom);
+  const mapContainerRef = useRef<HTMLDivElement | null>(null);
 
   // Buscador de zonas de fresa y aguacate en Michoacán
   const [busquedaZona, setBusquedaZona] = useState("");
@@ -940,19 +952,23 @@ export function MapaView() {
   ).toFixed(1);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       {/* Encabezado */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <span className="text-xs font-semibold text-gray-400 tracking-wider">ECO SAT / PLATAFORMA GIS · MICHOACÁN</span>
-          <h1 className="text-3xl font-bold text-[#14231f] mt-0.5">Mapa interactivo</h1>
-          <p className="text-sm text-gray-500">Busca zonas de fresa y aguacate en Michoacán, revisa su prioridad y traza polígonos.</p>
+        <div className="min-w-0">
+          <span className="text-[11px] sm:text-xs font-semibold text-gray-400 tracking-wider block">
+            ECO SAT / PLATAFORMA GIS · MICHOACÁN
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#14231f] mt-0.5">Mapa interactivo</h1>
+          <p className="text-xs sm:text-sm text-gray-500">
+            Busca zonas de fresa y aguacate en Michoacán, revisa su prioridad y traza polígonos.
+          </p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 shrink-0">
           <button
             type="button"
             onClick={abrirModalExportacion}
-            className="bg-[#14231f] hover:bg-[#253932] text-white font-bold px-4 py-2 rounded-xl text-sm transition shadow-sm flex items-center gap-2"
+            className="w-full sm:w-auto justify-center bg-[#14231f] hover:bg-[#253932] text-white font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition shadow-sm flex items-center gap-2 cursor-pointer"
           >
             📥 Exportar vista
           </button>
@@ -960,15 +976,15 @@ export function MapaView() {
       </div>
 
       {/* Buscador de Zonas de Fresa y Aguacate en Michoacán */}
-      <div className="bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm space-y-3">
+      <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#e2e8e5] shadow-sm space-y-3">
         <form onSubmit={handleBuscarSubmit} className="flex flex-col md:flex-row gap-3 items-stretch md:items-center">
-          <div className="flex-1 relative">
+          <div className="flex-1 min-w-0">
             <input
               type="text"
               value={busquedaZona}
               onChange={(e) => setBusquedaZona(e.target.value)}
               placeholder="Buscar zona en Michoacán por municipio o cultivo (ej. Uruapan, Zamora, Los Reyes, aguacate, fresa)..."
-              className="w-full rounded-xl border border-gray-300 bg-[#f9fbf9] px-4 py-2.5 text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838]"
+              className="w-full rounded-xl border border-gray-300 bg-[#f9fbf9] px-4 py-2.5 text-xs sm:text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838]"
             />
           </div>
 
@@ -978,7 +994,7 @@ export function MapaView() {
                 key={cult}
                 type="button"
                 onClick={() => setFiltroCultivo(cult)}
-                className={`px-3 py-2 rounded-xl text-xs font-bold border transition ${
+                className={`px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${
                   filtroCultivo === cult
                     ? "bg-[#14231f] text-white border-[#14231f]"
                     : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
@@ -990,7 +1006,7 @@ export function MapaView() {
 
             <button
               type="submit"
-              className="bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm"
+              className="bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm cursor-pointer"
             >
               Ir a zona
             </button>
@@ -1009,16 +1025,16 @@ export function MapaView() {
                   key={zona.id}
                   type="button"
                   onClick={() => irAZonaMichoacan(zona)}
-                  className={`text-left px-3 py-2 rounded-xl border text-xs transition flex items-center gap-2 ${
+                  className={`text-left px-3 py-2 rounded-xl border text-xs transition flex items-center gap-2 max-w-full cursor-pointer ${
                     activa
                       ? "border-[#5cb838] bg-emerald-50/80"
                       : "border-gray-200 bg-[#f9fbf9] hover:border-gray-300"
                   }`}
                 >
-                  <span>{zona.cultivo === "AGUACATE" ? "🥑" : "🍓"}</span>
-                  <div>
-                    <div className="font-bold text-[#14231f]">{zona.nombre}</div>
-                    <div className="text-[11px] text-gray-600">
+                  <span className="shrink-0">{zona.cultivo === "AGUACATE" ? "🥑" : "🍓"}</span>
+                  <div className="min-w-0">
+                    <div className="font-bold text-[#14231f] truncate">{zona.nombre}</div>
+                    <div className="text-[11px] text-gray-600 truncate">
                       {zona.municipio} ·{" "}
                       <span
                         className={`font-extrabold ${
@@ -1040,21 +1056,21 @@ export function MapaView() {
       {modalExportarAbierto && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl border border-[#e2e8e5]">
-            <div className="p-4 bg-[#14231f] text-white flex items-center justify-between">
-              <div>
-                <h2 className="font-bold text-base">Seleccionar polígono para exportar</h2>
+            <div className="p-4 bg-[#14231f] text-white flex items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="font-bold text-base truncate">Seleccionar polígono para exportar</h2>
                 <p className="text-xs text-gray-300">Elige qué polígono y zona deseas generar en el catálogo.</p>
               </div>
               <button
                 type="button"
                 onClick={() => setModalExportarAbierto(false)}
-                className="text-gray-300 hover:text-white text-lg font-bold px-2"
+                className="text-gray-300 hover:text-white text-lg font-bold px-2 cursor-pointer shrink-0"
               >
                 ✕
               </button>
             </div>
 
-            <div className="p-5 space-y-3 max-h-80 overflow-y-auto">
+            <div className="p-4 sm:p-5 space-y-3 max-h-80 overflow-y-auto">
               {opcionesDisponiblesParaExportar.map((op) => {
                 const infoZ = detectarZonaAutomatica(op.coords);
                 const condZ = obtenerFraseCondicionZona(infoZ, op.nivel);
@@ -1074,8 +1090,8 @@ export function MapaView() {
                       onChange={() => setOpcionExportarId(op.id)}
                       className="mt-1 accent-[#5cb838]"
                     />
-                    <div className="flex-1 text-xs">
-                      <div className="flex items-center justify-between gap-2">
+                    <div className="flex-1 text-xs min-w-0">
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
                         <span className="font-bold text-[#14231f]">{op.titulo}</span>
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">
                           {condZ.badge} · {op.hectareas}
@@ -1091,18 +1107,18 @@ export function MapaView() {
               })}
             </div>
 
-            <div className="p-4 bg-gray-50 border-t flex justify-end gap-2">
+            <div className="p-4 bg-gray-50 border-t flex flex-wrap justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setModalExportarAbierto(false)}
-                className="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold transition"
+                className="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 text-xs font-bold transition cursor-pointer"
               >
                 Cancelar
               </button>
               <button
                 type="button"
                 onClick={confirmarYExportarPoligono}
-                className="px-4 py-2 rounded-xl bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] text-xs font-bold transition"
+                className="px-4 py-2 rounded-xl bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] text-xs font-bold transition cursor-pointer"
               >
                 Generar y enviar al catálogo
               </button>
@@ -1113,35 +1129,35 @@ export function MapaView() {
 
       {/* Resumen Superior */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between gap-3">
           <div>
             <span className="text-xs font-semibold text-gray-400 uppercase">Polígonos / Alertas</span>
-            <p className="text-2xl font-bold text-rose-600 mt-0.5">{2 + userPolygons.length} Registros</p>
+            <p className="text-xl sm:text-2xl font-bold text-rose-600 mt-0.5">{2 + userPolygons.length} Registros</p>
           </div>
-          <span className="text-2xl p-2 bg-rose-50 rounded-xl">🚨</span>
+          <span className="text-2xl p-2 bg-rose-50 rounded-xl shrink-0">🚨</span>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between gap-3">
           <div>
             <span className="text-xs font-semibold text-gray-400 uppercase">Estaciones Operativas</span>
-            <p className="text-2xl font-bold text-[#14231f] mt-0.5">3 Conectadas</p>
+            <p className="text-xl sm:text-2xl font-bold text-[#14231f] mt-0.5">3 Conectadas</p>
           </div>
-          <span className="text-2xl p-2 bg-emerald-50 rounded-xl">📡</span>
+          <span className="text-2xl p-2 bg-emerald-50 rounded-xl shrink-0">📡</span>
         </div>
-        <div className="bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between">
+        <div className="bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between gap-3">
           <div>
             <span className="text-xs font-semibold text-gray-400 uppercase">Superficie Monitoreada</span>
-            <p className="text-2xl font-bold text-emerald-700 mt-0.5">{superficieTotal} Hectáreas</p>
+            <p className="text-xl sm:text-2xl font-bold text-emerald-700 mt-0.5">{superficieTotal} Hectáreas</p>
           </div>
-          <span className="text-2xl p-2 bg-blue-50 rounded-xl">🌿</span>
+          <span className="text-2xl p-2 bg-blue-50 rounded-xl shrink-0">🌿</span>
         </div>
       </div>
 
       {/* Contenedor Principal */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-5 lg:gap-6">
         {/* Panel Izquierdo */}
-        <div className="bg-white p-5 rounded-2xl border border-[#e2e8e5] shadow-sm space-y-5 lg:col-span-1">
+        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-[#e2e8e5] shadow-sm space-y-5 lg:col-span-1">
           <div>
-            <h3 className="font-bold text-[#14231f] text-base mb-3">Capas visibles</h3>
+            <h3 className="font-bold text-[#14231f] text-sm sm:text-base mb-3">Capas visibles</h3>
             <div className="space-y-3">
               {[
                 { id: "alertas", label: "Alertas ambientales", active: capasVisibles.alertas },
@@ -1150,12 +1166,12 @@ export function MapaView() {
                 { id: "humedales", label: "Humedales protegidos", active: capasVisibles.humedales },
                 { id: "limites", label: "Límites comunales", active: capasVisibles.limites },
               ].map((capa) => (
-                <label key={capa.id} className="flex items-center gap-3 text-sm text-gray-700 cursor-pointer select-none">
+                <label key={capa.id} className="flex items-center gap-3 text-xs sm:text-sm text-gray-700 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={capa.active}
                     onChange={() => toggleCapa(capa.id as keyof typeof capasVisibles)}
-                    className="w-4 h-4 accent-[#5cb838] rounded border-gray-300"
+                    className="w-4 h-4 accent-[#5cb838] rounded border-gray-300 shrink-0"
                   />
                   <span className={capa.active ? "font-semibold text-[#14231f]" : "text-gray-500"}>
                     {capa.label}
@@ -1173,7 +1189,7 @@ export function MapaView() {
                 <button
                   type="button"
                   onClick={() => setIsDrawingMode(true)}
-                  className="w-full bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold py-2.5 px-4 rounded-xl text-sm transition shadow-sm flex items-center justify-center gap-2"
+                  className="w-full bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold py-2.5 px-4 rounded-xl text-xs sm:text-sm transition shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                 >
                   ✏️ Dibujar nuevo polígono
                 </button>
@@ -1181,7 +1197,7 @@ export function MapaView() {
                   <button
                     type="button"
                     onClick={() => handleEliminarPoligono(userPolygons[userPolygons.length - 1].id)}
-                    className="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold py-2 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 border border-rose-200"
+                    className="w-full bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold py-2 px-3 rounded-xl text-xs transition flex items-center justify-center gap-1.5 border border-rose-200 cursor-pointer"
                   >
                     🗑️ Eliminar último polígono
                   </button>
@@ -1206,14 +1222,14 @@ export function MapaView() {
                     type="button"
                     onClick={handleFinishDrawing}
                     disabled={currentPoints.length < 3}
-                    className="flex-1 bg-[#14231f] text-white font-bold py-1.5 rounded-lg text-xs disabled:opacity-50"
+                    className="flex-1 bg-[#14231f] text-white font-bold py-1.5 rounded-lg text-xs disabled:opacity-50 cursor-pointer"
                   >
                     Guardar
                   </button>
                   <button
                     type="button"
                     onClick={handleCancelDrawing}
-                    className="flex-1 bg-gray-200 text-gray-700 font-bold py-1.5 rounded-lg text-xs"
+                    className="flex-1 bg-gray-200 text-gray-700 font-bold py-1.5 rounded-lg text-xs cursor-pointer"
                   >
                     Cancelar
                   </button>
@@ -1270,7 +1286,7 @@ export function MapaView() {
                         <div className="flex gap-1.5">
                           <button
                             type="submit"
-                            className="flex-1 bg-[#14231f] text-white font-bold py-1 rounded text-[11px]"
+                            className="flex-1 bg-[#14231f] text-white font-bold py-1 rounded text-[11px] cursor-pointer"
                           >
                             Guardar
                           </button>
@@ -1280,7 +1296,7 @@ export function MapaView() {
                               e.stopPropagation();
                               setEditandoId(null);
                             }}
-                            className="flex-1 bg-gray-200 text-gray-700 font-bold py-1 rounded text-[11px]"
+                            className="flex-1 bg-gray-200 text-gray-700 font-bold py-1 rounded text-[11px] cursor-pointer"
                           >
                             Cancelar
                           </button>
@@ -1301,7 +1317,7 @@ export function MapaView() {
                           </span>
                         </div>
                         <p className="text-[11px] text-gray-600">{poly.zona}</p>
-                        <div className="flex items-center justify-between pt-1">
+                        <div className="flex items-center justify-between pt-1 gap-2 flex-wrap">
                           <span className="text-[11px] font-semibold text-gray-500">
                             {poly.hectareas} ha · {poly.nivel}
                           </span>
@@ -1309,14 +1325,14 @@ export function MapaView() {
                             <button
                               type="button"
                               onClick={(e) => iniciarEdicion(poly, e)}
-                              className="px-2 py-0.5 rounded bg-white border border-gray-200 text-[11px] font-semibold text-gray-700 hover:bg-gray-100"
+                              className="px-2 py-0.5 rounded bg-white border border-gray-200 text-[11px] font-semibold text-gray-700 hover:bg-gray-100 cursor-pointer"
                             >
                               Editar
                             </button>
                             <button
                               type="button"
                               onClick={(e) => handleEliminarPoligono(poly.id, e)}
-                              className="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-600 hover:bg-rose-100"
+                              className="px-2 py-0.5 rounded bg-rose-50 border border-rose-200 text-[11px] font-semibold text-rose-600 hover:bg-rose-100 cursor-pointer"
                             >
                               Eliminar
                             </button>
@@ -1332,11 +1348,14 @@ export function MapaView() {
         </div>
 
         {/* Mapa GIS Interactivo */}
-        <div className="lg:col-span-3 bg-[#13231e] rounded-2xl border border-[#e2e8e5] overflow-hidden shadow-sm relative h-[520px]">
+        <div
+          ref={mapContainerRef}
+          className="lg:col-span-3 bg-[#13231e] rounded-2xl border border-[#e2e8e5] overflow-hidden shadow-sm relative h-[400px] sm:h-[500px] lg:h-[600px]"
+        >
           <button
             type="button"
             onClick={handleResetView}
-            className="absolute top-4 right-4 z-[400] bg-white hover:bg-gray-100 text-[#14231f] font-bold text-xs px-3 py-2 rounded-xl shadow-md border border-gray-200 transition flex items-center gap-1.5"
+            className="absolute top-3 right-3 sm:top-4 sm:right-4 z-[400] bg-white hover:bg-gray-100 text-[#14231f] font-bold text-xs px-3 py-2 rounded-xl shadow-md border border-gray-200 transition flex items-center gap-1.5 cursor-pointer"
           >
             📍 Vista inicial
           </button>
@@ -1484,7 +1503,7 @@ export function MapaView() {
             )}
           </MapContainer>
 
-          <div className="absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-xl text-xs font-semibold flex flex-wrap items-center justify-between z-20 border border-[#e2e8e5] text-gray-700 gap-2 shadow-sm">
+          <div className="hidden sm:flex absolute bottom-3 left-3 right-3 bg-white/95 backdrop-blur-md px-4 py-2.5 rounded-xl text-xs font-semibold flex-wrap items-center justify-between z-20 border border-[#e2e8e5] text-gray-700 gap-2 shadow-sm">
             <span className="text-gray-400 font-bold uppercase tracking-wider">Leyenda GIS:</span>
             <div className="flex items-center gap-3 flex-wrap">
               <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Normal / Área</span>
@@ -1495,18 +1514,32 @@ export function MapaView() {
             </div>
           </div>
         </div>
+
+        {/* Leyenda compacta en móviles debajo del mapa */}
+        <div className="sm:hidden bg-white p-3.5 rounded-2xl border border-[#e2e8e5] shadow-sm space-y-2 text-xs">
+          <span className="text-[10px] text-gray-400 font-bold uppercase tracking-wider block">
+            Leyenda GIS
+          </span>
+          <div className="flex items-center gap-x-3 gap-y-1.5 flex-wrap font-semibold text-gray-700">
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> Normal / Área</span>
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Atención / Fuera</span>
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-rose-500"></span> Crítico</span>
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-blue-500"></span> Humedales</span>
+            <span className="flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-full bg-purple-500"></span> Comunales</span>
+          </div>
+        </div>
       </div>
 
       {/* Panel Inferior: Teledetección y Análisis Multitemporal en Tiempo Real */}
       {poligonoSeleccionado && (
-        <div className="bg-white rounded-2xl border border-[#e2e8e5] p-6 shadow-sm space-y-6">
+        <div className="bg-white rounded-2xl border border-[#e2e8e5] p-4 sm:p-6 shadow-sm space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[#e2e8e5] pb-4 gap-3">
-            <div>
+            <div className="min-w-0">
               <span className="text-xs font-semibold text-gray-400 tracking-wider">TELEDETECCIÓN / ANÁLISIS TEMPORAL</span>
-              <h2 className="text-2xl font-bold text-[#14231f] mt-0.5">DETECCIÓN DE CAMBIOS</h2>
+              <h2 className="text-xl sm:text-2xl font-bold text-[#14231f] mt-0.5">DETECCIÓN DE CAMBIOS</h2>
               <p className="text-xs text-gray-500">Comparación satelital entre 2024 y 2026 para identificar cambios significativos en cobertura vegetal.</p>
             </div>
-            <span className={`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase border w-max shadow-sm ${
+            <span className={`px-4 py-1.5 rounded-full text-xs font-extrabold uppercase border w-max shrink-0 shadow-sm ${
               poligonoSeleccionado.nivel === "ALTO"
                 ? "bg-rose-100 text-rose-800 border-rose-300"
                 : poligonoSeleccionado.nivel === "MEDIO"
@@ -1520,13 +1553,13 @@ export function MapaView() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
             {/* Visores de Comparación Visual Formales */}
             <div className="lg:col-span-2 space-y-3">
-              <h3 className="font-bold text-sm text-[#14231f] uppercase tracking-wider">COMPARACIÓN VISUAL MULTITEMPORAL</h3>
+              <h3 className="font-bold text-xs sm:text-sm text-[#14231f] uppercase tracking-wider">COMPARACIÓN VISUAL MULTITEMPORAL</h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 {/* Cuadro 2024 */}
-                <div className="bg-[#0f241a] text-white p-5 rounded-2xl h-56 flex flex-col justify-between border border-emerald-800 relative overflow-hidden shadow-inner">
+                <div className="bg-[#0f241a] text-white p-4 sm:p-5 rounded-2xl min-h-[210px] sm:h-56 flex flex-col justify-between border border-emerald-800 relative overflow-hidden shadow-inner">
                   <div className="absolute inset-0 bg-[radial-gradient(#22c55e_1px,transparent_1px)] [background-size:16px_16px] opacity-15"></div>
 
-                  <div className="flex items-center justify-between z-10">
+                  <div className="flex items-center justify-between gap-2 flex-wrap z-10">
                     <span className="text-xs font-bold bg-black/50 backdrop-blur-md px-3 py-1 rounded-lg border border-emerald-500/30 text-emerald-300">
                       2024 · Línea Base
                     </span>
@@ -1537,17 +1570,17 @@ export function MapaView() {
 
                   <div className="z-10 my-2">
                     <p className="text-xs text-emerald-400 font-semibold tracking-wide">MOSAICO MULTISPECTRAL</p>
-                    <p className="text-base font-bold text-white mt-0.5">{poligonoSeleccionado.imagen2024}</p>
+                    <p className="text-sm sm:text-base font-bold text-white mt-0.5">{poligonoSeleccionado.imagen2024}</p>
                   </div>
 
-                  <div className="pt-2 border-t border-emerald-800/60 z-10 flex items-center justify-between text-[11px] text-emerald-300">
+                  <div className="pt-2 border-t border-emerald-800/60 z-10 flex items-center justify-between gap-2 text-[11px] text-emerald-300">
                     <span>Masa Vegetal Consolidada</span>
-                    <span className="font-bold text-emerald-400">Sensor: Sentinel-2B</span>
+                    <span className="font-bold text-emerald-400 shrink-0">Sensor: Sentinel-2B</span>
                   </div>
                 </div>
 
                 {/* Cuadro 2026 */}
-                <div className={`text-white p-5 rounded-2xl h-56 flex flex-col justify-between border relative overflow-hidden shadow-inner ${
+                <div className={`text-white p-4 sm:p-5 rounded-2xl min-h-[210px] sm:h-56 flex flex-col justify-between border relative overflow-hidden shadow-inner ${
                   poligonoSeleccionado.nivel === "ALTO"
                     ? "bg-[#291114] border-rose-800/80"
                     : poligonoSeleccionado.nivel === "MEDIO"
@@ -1556,7 +1589,7 @@ export function MapaView() {
                 }`}>
                   <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-10"></div>
 
-                  <div className="flex items-center justify-between z-10">
+                  <div className="flex items-center justify-between gap-2 flex-wrap z-10">
                     <span className="text-xs font-bold bg-black/50 backdrop-blur-md px-3 py-1 rounded-lg border border-white/20">
                       2026 · Monitoreo Actual
                     </span>
@@ -1573,47 +1606,47 @@ export function MapaView() {
 
                   <div className="z-10 my-2">
                     <p className="text-xs text-gray-300 font-semibold tracking-wide">EVALUACIÓN DE CAMBIO</p>
-                    <p className="text-base font-bold text-white mt-0.5">{poligonoSeleccionado.imagen2026}</p>
+                    <p className="text-sm sm:text-base font-bold text-white mt-0.5">{poligonoSeleccionado.imagen2026}</p>
                   </div>
 
-                  <div className="pt-2 border-t border-white/10 z-10 flex items-center justify-between text-[11px] text-gray-300">
+                  <div className="pt-2 border-t border-white/10 z-10 flex items-center justify-between gap-2 text-[11px] text-gray-300">
                     <span>NDVI: <strong className="text-white">{poligonoSeleccionado.ndvi2026}</strong></span>
-                    <span className="font-bold">Sensor: Sentinel-2A</span>
+                    <span className="font-bold shrink-0">Sensor: Sentinel-2A</span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Resultado del Análisis Dinámico */}
-            <div className="bg-[#f9fbf9] p-5 rounded-2xl border border-[#e2e8e5] flex flex-col justify-between shadow-sm">
+            <div className="bg-[#f9fbf9] p-4 sm:p-5 rounded-2xl border border-[#e2e8e5] flex flex-col justify-between shadow-sm">
               <div>
-                <h3 className="font-bold text-sm text-[#14231f] mb-3 uppercase tracking-wider">RESULTADO DEL ANÁLISIS</h3>
+                <h3 className="font-bold text-xs sm:text-sm text-[#14231f] mb-3 uppercase tracking-wider">RESULTADO DEL ANÁLISIS</h3>
                 <div className="space-y-2 text-xs">
                   <div className="flex justify-between py-1.5 border-b border-gray-200 gap-2">
-                    <span className="text-gray-500">Polígono / Zona</span>
+                    <span className="text-gray-500 shrink-0">Polígono / Zona</span>
                     <span className="font-bold text-[#14231f] text-right">{poligonoSeleccionado.nombre}</span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-gray-200 gap-2">
-                    <span className="text-gray-500">Zona y Prioridad</span>
+                    <span className="text-gray-500 shrink-0">Zona y Prioridad</span>
                     <span className="font-bold text-[#14231f] text-right">{poligonoSeleccionado.zona}</span>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-gray-200">
+                  <div className="flex justify-between py-1.5 border-b border-gray-200 gap-2">
                     <span className="text-gray-500">Periodo</span>
                     <span className="font-bold text-[#14231f]">{poligonoSeleccionado.periodo}</span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-gray-200 gap-2">
-                    <span className="text-gray-500">Tipo / Cultivo</span>
+                    <span className="text-gray-500 shrink-0">Tipo / Cultivo</span>
                     <span className="font-bold text-[#14231f] text-right">{poligonoSeleccionado.tipo}</span>
                   </div>
-                  <div className="flex justify-between py-1.5 border-b border-gray-200">
+                  <div className="flex justify-between py-1.5 border-b border-gray-200 gap-2">
                     <span className="text-gray-500">Área / Referencia</span>
                     <span className="font-bold text-[#14231f]">{poligonoSeleccionado.areaAfectada}</span>
                   </div>
                   <div className="flex justify-between py-1.5 border-b border-gray-200 gap-2">
-                    <span className="text-gray-500">Cambio / Diagnóstico</span>
+                    <span className="text-gray-500 shrink-0">Cambio / Diagnóstico</span>
                     <span className="font-bold text-[#14231f] text-right">{poligonoSeleccionado.cambioDetectado}</span>
                   </div>
-                  <div className="flex justify-between py-1.5">
+                  <div className="flex justify-between py-1.5 gap-2">
                     <span className="text-gray-500">Nivel de alerta</span>
                     <span className={`font-bold ${
                       poligonoSeleccionado.nivel === "ALTO"

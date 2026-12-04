@@ -64,7 +64,7 @@ export function DenunciasView() {
   ];
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <style>{`
         @keyframes ecosatDenunciaFloatExagerado {
           0%, 100% {
@@ -100,54 +100,63 @@ export function DenunciasView() {
         .ecosat-denuncia-card-4:hover {
           animation-play-state: paused;
         }
+
+        @media (prefers-reduced-motion: reduce) {
+          .ecosat-denuncia-card-1,
+          .ecosat-denuncia-card-2,
+          .ecosat-denuncia-card-3,
+          .ecosat-denuncia-card-4 {
+            animation: none;
+          }
+        }
       `}</style>
 
       {/* Encabezado */}
-      <div>
-        <span className="text-xs font-semibold text-gray-400 tracking-wider">
+      <div className="min-w-0">
+        <span className="text-[11px] sm:text-xs font-semibold text-gray-400 tracking-wider block">
           ECO SAT / ENLACES INSTITUCIONALES
         </span>
-        <h1 className="text-3xl font-bold text-[#14231f] mt-0.5">
+        <h1 className="text-2xl sm:text-3xl font-bold text-[#14231f] mt-0.5">
           Apartados de emergencia y reporte oficial
         </h1>
-        <p className="text-sm text-gray-500">
+        <p className="text-xs sm:text-sm text-gray-500">
           Acceso directo a plataformas gubernamentales y líneas de atención prioritaria.
         </p>
       </div>
 
       {/* Cuadrícula de 4 Tarjetas Interactivas con Animación Exagerada */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 py-2">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6 py-1 sm:py-2">
         {apartadosOficiales.map((item) => (
           <div
             key={item.titulo}
-            className={`${item.animationClass} relative overflow-hidden bg-gradient-to-br from-white via-white ${item.cardGlow} rounded-3xl border border-[#e2e8e5] p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-4 hover:scale-[1.03] hover:rotate-[0.8deg] hover:shadow-2xl active:scale-[0.98] flex flex-col justify-between group cursor-pointer`}
+            className={`${item.animationClass} relative overflow-hidden bg-gradient-to-br from-white via-white ${item.cardGlow} rounded-3xl border border-[#e2e8e5] p-4 sm:p-6 shadow-md transition-all duration-300 ease-out hover:-translate-y-4 hover:scale-[1.03] hover:rotate-[0.8deg] hover:shadow-2xl active:scale-[0.98] flex flex-col justify-between group cursor-pointer min-w-0`}
           >
             {/* Barra superior acentuada */}
             <div className={`absolute inset-x-0 top-0 h-1.5 bg-gradient-to-r ${item.topBar}`} />
 
-            <div>
-              <div className="flex items-center justify-between mb-4 pt-1">
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-2 mb-4 pt-1 flex-wrap">
                 <span
-                  className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${item.iconBg} border flex items-center justify-center text-3xl shadow-sm transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:shadow-md`}
+                  className={`w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-br ${item.iconBg} border flex items-center justify-center text-2xl sm:text-3xl shadow-sm transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:shadow-md shrink-0`}
                 >
                   {item.icono}
                 </span>
                 <span
-                  className={`text-xs font-extrabold px-3.5 py-1.5 rounded-full border shadow-2xs ${item.badgeStyle}`}
+                  className={`text-[11px] sm:text-xs font-extrabold px-3 py-1.5 rounded-full border shadow-2xs ${item.badgeStyle}`}
                 >
                   {item.badge}
                 </span>
               </div>
 
-              <h3 className="text-xl font-extrabold tracking-tight text-[#14231f] group-hover:text-[#5cb838] transition-colors transition-transform duration-300 group-hover:translate-x-1">
+              <h3 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#14231f] group-hover:text-[#5cb838] transition-colors transition-transform duration-300 group-hover:translate-x-1 break-words">
                 {item.titulo}
               </h3>
-              <p className="text-sm text-gray-500 mt-2 leading-relaxed">
+              <p className="text-xs sm:text-sm text-gray-500 mt-2 leading-relaxed">
                 {item.descripcion}
               </p>
             </div>
 
-            <div className="pt-6 mt-6 border-t border-gray-100 flex items-center justify-between">
+            <div className="pt-4 sm:pt-6 mt-5 sm:mt-6 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-xs text-gray-400 font-medium">
                 Sitio externo verificado
               </span>
@@ -155,7 +164,7 @@ export function DenunciasView() {
                 href={item.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={`font-bold px-4 py-2.5 rounded-xl text-xs transition-all duration-300 shadow-sm flex items-center gap-1.5 group-hover:scale-105 group-hover:shadow-md ${item.btnStyle}`}
+                className={`font-bold px-4 py-2.5 rounded-xl text-xs transition-all duration-300 shadow-sm flex items-center justify-center gap-1.5 group-hover:scale-105 group-hover:shadow-md shrink-0 ${item.btnStyle}`}
               >
                 <span>Ir al portal oficial</span>
                 <span className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
@@ -168,9 +177,9 @@ export function DenunciasView() {
       </div>
 
       {/* Nota informativa inferior */}
-      <div className="bg-[#f4f7f5] border border-[#d8e2dc] p-4 rounded-2xl text-xs text-gray-500 flex items-center gap-3">
-        <span className="text-xl">ℹ️</span>
-        <p>Los enlaces abren de forma segura las páginas institucionales</p>
+      <div className="bg-[#f4f7f5] border border-[#d8e2dc] p-3.5 sm:p-4 rounded-2xl text-xs text-gray-500 flex items-center gap-3">
+        <span className="text-lg sm:text-xl shrink-0">ℹ️</span>
+        <p className="leading-relaxed">Los enlaces abren de forma segura las páginas institucionales</p>
       </div>
     </div>
   );

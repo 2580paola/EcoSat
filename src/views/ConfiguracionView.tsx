@@ -857,7 +857,7 @@ export function ConfiguracionView() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 sm:space-y-6">
       <style>{`
         @keyframes ecosatKpiFloat {
           0%, 100% { transform: translateY(0px); }
@@ -866,31 +866,35 @@ export function ConfiguracionView() {
         .ecosat-kpi-1 { animation: ecosatKpiFloat 3.2s ease-in-out infinite; }
         .ecosat-kpi-2 { animation: ecosatKpiFloat 3.6s ease-in-out 0.3s infinite; }
         .ecosat-kpi-1:hover, .ecosat-kpi-2:hover { animation-play-state: paused; }
+
+        @media (prefers-reduced-motion: reduce) {
+          .ecosat-kpi-1, .ecosat-kpi-2 { animation: none; }
+        }
       `}</style>
 
       {/* Encabezado Principal */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <span className="text-xs font-semibold text-gray-400 tracking-wider uppercase">
+        <div className="min-w-0">
+          <span className="text-[11px] sm:text-xs font-semibold text-gray-400 tracking-wider uppercase block">
             ECO SAT / PLATAFORMA
           </span>
-          <h1 className="text-3xl font-bold text-[#14231f] mt-0.5">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#14231f] mt-0.5">
             Configuración del Sistema
           </h1>
-          <p className="text-sm text-gray-500">
+          <p className="text-xs sm:text-sm text-gray-500">
             Control de alertas, respaldo visual en imagen, seguridad de datos y asistente agrícola.
           </p>
         </div>
       </div>
 
       {/* Grid Superior: Notificaciones + Respaldo y Seguridad */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 py-1">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6 py-1">
         {/* Notificaciones */}
-        <div className="ecosat-kpi-1 bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-6 flex flex-col justify-between space-y-4 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:border-emerald-300">
+        <div className="ecosat-kpi-1 bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-4 sm:p-6 flex flex-col justify-between space-y-4 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:border-emerald-300 min-w-0">
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#14231f]">🔔 Notificaciones de Alerta</h2>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-base sm:text-lg font-extrabold text-[#14231f]">🔔 Notificaciones de Alerta</h2>
                 <p className="text-xs text-gray-500">
                   Define qué eventos ambientales generan aviso inmediato.
                 </p>
@@ -898,16 +902,16 @@ export function ConfiguracionView() {
               <select
                 value={canalAlerta}
                 onChange={(e) => setCanalAlerta(e.target.value as "Panel y Correo" | "Solo Panel")}
-                className="rounded-xl border border-gray-200 bg-[#f9fbf9] px-3 py-1.5 text-xs font-bold text-gray-700 focus:outline-none focus:border-[#5cb838]"
+                className="rounded-xl border border-gray-200 bg-[#f9fbf9] px-3 py-1.5 text-xs font-bold text-gray-700 focus:outline-none focus:border-[#5cb838] w-full sm:w-auto shrink-0"
               >
                 <option value="Panel y Correo">Panel y Correo</option>
                 <option value="Solo Panel">Solo Panel</option>
               </select>
             </div>
 
-            <div className="space-y-3 pt-1">
-              <label className="flex items-center justify-between p-3 rounded-xl bg-[#f9fbf9] border border-gray-100 cursor-pointer hover:bg-emerald-50/50 transition">
-                <div>
+            <div className="space-y-2.5 sm:space-y-3 pt-1">
+              <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f9fbf9] border border-gray-100 cursor-pointer hover:bg-emerald-50/50 transition">
+                <div className="min-w-0">
                   <p className="text-xs font-bold text-[#14231f]">Alertas críticas de cambio de suelo</p>
                   <p className="text-[11px] text-gray-500">
                     Aviso prioritario cuando el NDVI cae por debajo de 0.25.
@@ -917,12 +921,12 @@ export function ConfiguracionView() {
                   type="checkbox"
                   checked={notifCriticas}
                   onChange={(e) => setNotifCriticas(e.target.checked)}
-                  className="w-4 h-4 accent-[#5cb838] cursor-pointer"
+                  className="w-4 h-4 accent-[#5cb838] cursor-pointer shrink-0"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3 rounded-xl bg-[#f9fbf9] border border-gray-100 cursor-pointer hover:bg-emerald-50/50 transition">
-                <div>
+              <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f9fbf9] border border-gray-100 cursor-pointer hover:bg-emerald-50/50 transition">
+                <div className="min-w-0">
                   <p className="text-xs font-bold text-[#14231f]">Variaciones hídricas y turbidez</p>
                   <p className="text-[11px] text-gray-500">
                     Monitoreo de caudales y zonas de riego para aguacate y fresa.
@@ -932,12 +936,12 @@ export function ConfiguracionView() {
                   type="checkbox"
                   checked={notifHidricas}
                   onChange={(e) => setNotifHidricas(e.target.checked)}
-                  className="w-4 h-4 accent-[#5cb838] cursor-pointer"
+                  className="w-4 h-4 accent-[#5cb838] cursor-pointer shrink-0"
                 />
               </label>
 
-              <label className="flex items-center justify-between p-3 rounded-xl bg-[#f9fbf9] border border-gray-100 cursor-pointer hover:bg-emerald-50/50 transition">
-                <div>
+              <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f9fbf9] border border-gray-100 cursor-pointer hover:bg-emerald-50/50 transition">
+                <div className="min-w-0">
                   <p className="text-xs font-bold text-[#14231f]">Resumen operativo diario</p>
                   <p className="text-[11px] text-gray-500">
                     Consolidado de parcelas, estaciones y expedientes al cierre del día.
@@ -947,7 +951,7 @@ export function ConfiguracionView() {
                   type="checkbox"
                   checked={notifResumenDiario}
                   onChange={(e) => setNotifResumenDiario(e.target.checked)}
-                  className="w-4 h-4 accent-[#5cb838] cursor-pointer"
+                  className="w-4 h-4 accent-[#5cb838] cursor-pointer shrink-0"
                 />
               </label>
             </div>
@@ -958,7 +962,7 @@ export function ConfiguracionView() {
               type="button"
               disabled={enviandoCorreo}
               onClick={guardarNotificaciones}
-              className="bg-[#5cb838] hover:bg-[#4ea22e] disabled:opacity-50 text-[#14231f] font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm cursor-pointer"
+              className="w-full sm:w-auto justify-center bg-[#5cb838] hover:bg-[#4ea22e] disabled:opacity-50 text-[#14231f] font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm cursor-pointer"
             >
               {enviandoCorreo ? "Enviando correo..." : "Guardar preferencias de alerta"}
             </button>
@@ -966,27 +970,27 @@ export function ConfiguracionView() {
         </div>
 
         {/* Respaldo y Seguridad */}
-        <div className="ecosat-kpi-2 bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-6 flex flex-col justify-between space-y-4 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:border-emerald-300">
+        <div className="ecosat-kpi-2 bg-white rounded-2xl border border-[#e2e8e5] shadow-sm p-4 sm:p-6 flex flex-col justify-between space-y-4 transition-all duration-300 hover:-translate-y-2 hover:shadow-xl hover:border-emerald-300 min-w-0">
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-extrabold text-[#14231f]">🛡️ Respaldo y seguridad</h2>
+            <div className="flex items-start sm:items-center justify-between gap-2">
+              <div className="min-w-0">
+                <h2 className="text-base sm:text-lg font-extrabold text-[#14231f]">🛡️ Respaldo y seguridad</h2>
                 <p className="text-xs text-gray-500">
                   Integridad de registros en base de datos y copias de seguridad.
                 </p>
               </div>
-              <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full">
+              <span className="text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full shrink-0">
                 Protegido
               </span>
             </div>
 
-            <div className="p-4 rounded-xl bg-[#f7faf8] border border-[#e2e8e5] space-y-1 text-xs">
+            <div className="p-3.5 sm:p-4 rounded-xl bg-[#f7faf8] border border-[#e2e8e5] space-y-1 text-xs">
               <p className="font-bold text-[#14231f]">Último respaldo registrado:</p>
-              <p className="text-gray-600 font-medium">{ultimoRespaldo}</p>
+              <p className="text-gray-600 font-medium break-words">{ultimoRespaldo}</p>
             </div>
 
-            <label className="flex items-center justify-between p-3 rounded-xl bg-[#f9fbf9] border border-gray-100 cursor-pointer hover:bg-emerald-50/50 transition">
-              <div>
+            <label className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#f9fbf9] border border-gray-100 cursor-pointer hover:bg-emerald-50/50 transition">
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-[#14231f]">Sincronización automática continua</p>
                 <p className="text-[11px] text-gray-500">
                   Guarda cambios en parcelas, usuarios y monitoreo en la nube.
@@ -996,7 +1000,7 @@ export function ConfiguracionView() {
                 type="checkbox"
                 checked={respaldoAutomatico}
                 onChange={(e) => setRespaldoAutomatico(e.target.checked)}
-                className="w-4 h-4 accent-[#5cb838] cursor-pointer"
+                className="w-4 h-4 accent-[#5cb838] cursor-pointer shrink-0"
               />
             </label>
           </div>
@@ -1005,7 +1009,7 @@ export function ConfiguracionView() {
             <button
               type="button"
               onClick={exportarRespaldoComoImagen}
-              className="bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm cursor-pointer flex items-center gap-1.5"
+              className="w-full sm:w-auto justify-center bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm cursor-pointer flex items-center gap-1.5"
             >
               🖼️ Descargar respaldo visual (.png)
             </button>
@@ -1014,15 +1018,15 @@ export function ConfiguracionView() {
       </div>
 
       {/* Asistente Agrícola de Riesgos y Cultivos */}
-      <div className="bg-gradient-to-br from-white via-[#fafdfb] to-emerald-50/40 rounded-3xl border border-[#e2e8e5] shadow-sm p-6 space-y-4">
+      <div className="bg-gradient-to-br from-white via-[#fafdfb] to-emerald-50/40 rounded-2xl sm:rounded-3xl border border-[#e2e8e5] shadow-sm p-4 sm:p-6 space-y-4 min-w-0">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-gray-100">
-          <div className="flex items-start gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-[#14231f] text-[#5cb838] flex items-center justify-center text-xl shadow-xs shrink-0">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl bg-[#14231f] text-[#5cb838] flex items-center justify-center text-lg sm:text-xl shadow-xs shrink-0">
               🌱
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h2 className="text-lg font-extrabold text-[#14231f]">
+                <h2 className="text-base sm:text-lg font-extrabold text-[#14231f]">
                   Asistente Agrícola de Riesgos y Cultivos
                 </h2>
                 <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">
@@ -1076,17 +1080,17 @@ export function ConfiguracionView() {
                 <div
                   key={s.id}
                   onClick={() => cargarConversacion(s)}
-                  className="group flex items-center gap-2 bg-[#f4f8f5] hover:bg-emerald-50 border border-gray-200 hover:border-emerald-300 px-3 py-1.5 rounded-xl cursor-pointer transition text-xs"
+                  className="group flex items-center gap-2 bg-[#f4f8f5] hover:bg-emerald-50 border border-gray-200 hover:border-emerald-300 px-3 py-1.5 rounded-xl cursor-pointer transition text-xs max-w-full"
                 >
-                  <span className="font-bold text-[#14231f] truncate max-w-[180px]">
+                  <span className="font-bold text-[#14231f] truncate max-w-[150px] sm:max-w-[180px]">
                     {s.titulo}
                   </span>
-                  <span className="text-[10px] text-gray-400">{s.fecha}</span>
+                  <span className="text-[10px] text-gray-400 shrink-0">{s.fecha}</span>
                   <button
                     type="button"
                     onClick={(e) => borrarConversacion(s.id, e)}
                     title="Eliminar esta conversación"
-                    className="text-gray-400 hover:text-rose-600 font-extrabold ml-1 transition"
+                    className="text-gray-400 hover:text-rose-600 font-extrabold ml-1 transition cursor-pointer shrink-0"
                   >
                     ✕
                   </button>
@@ -1099,16 +1103,16 @@ export function ConfiguracionView() {
         {/* Ventana de mensajes del Chat */}
         <div
           ref={contenedorChatRef}
-          className="h-72 overflow-y-auto space-y-3.5 p-4 rounded-2xl bg-[#f4f8f5]/90 border border-[#e3ece6]"
+          className="h-64 sm:h-72 overflow-y-auto space-y-3.5 p-3 sm:p-4 rounded-2xl bg-[#f4f8f5]/90 border border-[#e3ece6]"
         >
           {mensajes.map((m) => (
             <div
               key={m.id}
-              className={`flex flex-col max-w-2xl ${
+              className={`flex flex-col max-w-[92%] sm:max-w-2xl ${
                 m.autor === "usuario" ? "ml-auto items-end" : "mr-auto items-start"
               }`}
             >
-              <div className="flex items-center gap-2 mb-1 px-1">
+              <div className="flex items-center gap-2 mb-1 px-1 flex-wrap">
                 <span className="text-[10px] font-bold uppercase tracking-wide text-gray-400">
                   {m.autor === "usuario" ? "Tú" : "Asistente EcoSat"}
                 </span>
@@ -1121,7 +1125,7 @@ export function ConfiguracionView() {
               </div>
 
               <div
-                className={`p-3.5 rounded-2xl text-xs leading-relaxed transition-all duration-200 space-y-2 ${
+                className={`p-3 sm:p-3.5 rounded-2xl text-xs leading-relaxed transition-all duration-200 space-y-2 break-words ${
                   m.autor === "usuario"
                     ? "bg-[#14231f] text-white font-semibold rounded-tr-xs shadow-sm"
                     : "bg-white text-gray-800 border border-[#dce6df] rounded-tl-xs shadow-xs"
@@ -1162,7 +1166,7 @@ export function ConfiguracionView() {
               />
               <div className="truncate">
                 <p className="text-xs font-bold text-[#14231f] truncate">{fotoAdjunta.nombre}</p>
-                <p className="text-[11px] text-emerald-800">
+                <p className="text-[11px] text-emerald-800 truncate">
                   Listo para evaluar suelo, drenaje, escurrimientos, agua, pH o hierro.
                 </p>
               </div>
@@ -1182,7 +1186,7 @@ export function ConfiguracionView() {
             e.preventDefault();
             enviarPregunta();
           }}
-          className="flex gap-2"
+          className="flex flex-col sm:flex-row gap-2"
         >
           <input
             ref={inputFotoRef}
@@ -1191,25 +1195,27 @@ export function ConfiguracionView() {
             onChange={manejarSeleccionFoto}
             className="hidden"
           />
-          <button
-            type="button"
-            onClick={() => inputFotoRef.current?.click()}
-            title="Subir foto de cultivo o terreno"
-            className="rounded-xl border border-gray-200 bg-white hover:bg-emerald-50 text-[#14231f] font-bold px-3.5 py-2.5 text-xs sm:text-sm transition shadow-2xs cursor-pointer shrink-0"
-          >
-            📷 Foto
-          </button>
-          <input
-            type="text"
-            value={entradaChat}
-            onChange={(e) => setEntradaChat(e.target.value)}
-            placeholder="Escribe sobre suelo, drenaje, riego, pH, hierro, aguacate, fresa o envía fotos..."
-            className="flex-1 rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-xs sm:text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838] focus:ring-2 focus:ring-[#5cb838]/20 transition"
-          />
+          <div className="flex gap-2 flex-1 min-w-0">
+            <button
+              type="button"
+              onClick={() => inputFotoRef.current?.click()}
+              title="Subir foto de cultivo o terreno"
+              className="rounded-xl border border-gray-200 bg-white hover:bg-emerald-50 text-[#14231f] font-bold px-3.5 py-2.5 text-xs sm:text-sm transition shadow-2xs cursor-pointer shrink-0"
+            >
+              📷 Foto
+            </button>
+            <input
+              type="text"
+              value={entradaChat}
+              onChange={(e) => setEntradaChat(e.target.value)}
+              placeholder="Escribe sobre suelo, drenaje, riego, pH, hierro, aguacate, fresa o envía fotos..."
+              className="flex-1 min-w-0 rounded-xl border border-gray-200 bg-white px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838] focus:ring-2 focus:ring-[#5cb838]/20 transition"
+            />
+          </div>
           <button
             type="submit"
             disabled={escribiendoAsistente}
-            className="bg-[#5cb838] hover:bg-[#4ea22e] disabled:opacity-60 text-[#14231f] font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 hover:-translate-y-0.5 shadow-sm cursor-pointer shrink-0"
+            className="w-full sm:w-auto justify-center bg-[#5cb838] hover:bg-[#4ea22e] disabled:opacity-60 text-[#14231f] font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm transition-all duration-200 hover:-translate-y-0.5 shadow-sm cursor-pointer shrink-0"
           >
             Consultar
           </button>
@@ -1219,16 +1225,16 @@ export function ConfiguracionView() {
       {/* Modal de Confirmación */}
       {modalNotifAbierto && (
         <div className="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
-          <div className="bg-[#112419] border-2 border-[#5cb838] rounded-3xl max-w-md w-full px-7 py-8 text-center shadow-2xl space-y-5">
-            <div className="mx-auto w-16 h-16 rounded-full bg-[#5cb838] text-[#0b1810] flex items-center justify-center shadow-md">
-              <span className="text-3xl font-black leading-none">✓</span>
+          <div className="bg-[#112419] border-2 border-[#5cb838] rounded-3xl max-w-md w-full px-6 py-7 sm:px-7 sm:py-8 text-center shadow-2xl space-y-5">
+            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#5cb838] text-[#0b1810] flex items-center justify-center shadow-md">
+              <span className="text-2xl sm:text-3xl font-black leading-none">✓</span>
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-xl font-black tracking-wide text-white uppercase">
+              <h3 className="text-lg sm:text-xl font-black tracking-wide text-white uppercase">
                 ¡CONFIRMACIÓN DE SISTEMA!
               </h3>
-              <p className="text-sm font-medium text-emerald-100/90 leading-relaxed">
+              <p className="text-xs sm:text-sm font-medium text-emerald-100/90 leading-relaxed break-words">
                 {mensajeModal}
               </p>
             </div>

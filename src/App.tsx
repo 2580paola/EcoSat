@@ -13,6 +13,7 @@ import { SatelitalView } from "./views/SatelitalView";
 import { UsuariosView } from "./views/UsuariosView";
 import { ConfiguracionView } from "./views/ConfiguracionView";
 
+import WelcomeView from "./views/WelcomeView";
 import LoginView, { type EcoSatSessionUser } from "./views/LoginView";
 
 import { supabase } from "./lib/supabase";
@@ -59,6 +60,8 @@ export default function App() {
     }
   });
 
+  const [mostrarBienvenida, setMostrarBienvenida] = useState<boolean>(true);
+
   const [active, setActive] = useState<string>(() => {
     return localStorage.getItem(STORAGE_KEY_VIEW) || "parcelas";
   });
@@ -72,6 +75,7 @@ export default function App() {
     return (saved as "normal" | "large" | "xlarge") || "normal";
   });
 
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -98,6 +102,7 @@ export default function App() {
   const handleSetActive = (tab: string) => {
     setActive(tab);
     localStorage.setItem(STORAGE_KEY_VIEW, tab);
+    setIsMobileMenuOpen(false);
   };
 
   const toggleDarkMode = () => {
@@ -113,10 +118,19 @@ export default function App() {
     localStorage.setItem(STORAGE_KEY_FONT, size);
   };
 
+  const handleContinuarDesdeBienvenida = () => {
+    setMostrarBienvenida(false);
+  };
+
+  const handleVerBienvenida = () => {
+    setMostrarBienvenida(true);
+  };
+
   const handleLogout = async () => {
     await supabase.auth.signOut();
     localStorage.removeItem(STORAGE_KEY_USER);
     setUsuarioSession(null);
+    setMostrarBienvenida(true);
   };
 
   useEffect(() => {
@@ -245,12 +259,19 @@ export default function App() {
     });
   }, [usuarioSession]);
 
+  // Prioridad 1: Si se pidió ver la portada/welcome, mostrar WelcomeView directo
+  if (mostrarBienvenida) {
+    return <WelcomeView onContinueToLogin={handleContinuarDesdeBienvenida} />;
+  }
+
+  // Prioridad 2: Si no hay sesión activa, mostrar LoginView
   if (!usuarioSession) {
     return (
       <LoginView
-        onLoginSuccess={(userData) => {
+        onLoginSuccess={(userData: EcoSatSessionUser) => {
           setUsuarioSession(userData);
         }}
+        onBackToWelcome={handleVerBienvenida}
       />
     );
   }
@@ -262,40 +283,103 @@ export default function App() {
       ? "text-base"
       : "text-sm";
 
+  const activeNavLabel =
+    navigation.find((item) => item.id === active)?.label || "EcoSat";
+
   return (
     <div
-      className={`flex min-h-screen font-sans antialiased relative transition-colors duration-200 ${fontClass} ${
+      className={`flex flex-col lg:flex-row min-h-screen font-sans antialiased relative transition-colors duration-200 ${fontClass} ${
         isDarkMode
           ? "bg-[#0b1411] text-[#e3ece8]"
           : "bg-[#f4f7f5] text-[#1e2925]"
       }`}
     >
-      <Sidebar
-        navigation={navigation}
-        active={active}
-        setActive={handleSetActive}
-        usuario={{
-          nombre: usuarioSession.nombre,
-          rol: "Administradora",
-        }}
-        onLogout={handleLogout}
-      />
+      {/* Barra móvil superior para abrir el menú lateral */}
+      <header
+        className={`lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b backdrop-blur-md ${
+          isDarkMode
+            ? "bg-[#0d1915]/95 border-emerald-500/20 text-white"
+            : "bg-white/95 border-gray-200 text-[#14231f]"
+        }`}
+      >
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((prev) => !prev)}
+            aria-label="Abrir menú de navegación"
+            className={`p-2 rounded-xl border transition cursor-pointer ${
+              isDarkMode
+                ? "bg-[#14231f] border-emerald-500/30 text-emerald-400"
+                : "bg-[#f4f7f5] border-gray-200 text-[#14231f]"
+            }`}
+          >
+            {isMobileMenuOpen ? "✕" : "☰"}
+          </button>
+          <div className="truncate">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#5cb838] block leading-none">
+              EcoSat
+            </span>
+            <span className="text-sm font-bold truncate block mt-0.5">
+              {activeNavLabel}
+            </span>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-red-950/40 text-red-400 border border-red-500/40 cursor-pointer shrink-0"
+        >
+          Salir
+        </button>
+      </header>
+
+      {/* Fondo oscuro en móvil al desplegar Sidebar */}
+      {isMobileMenuOpen && (
+        <div
+          onClick={() => setIsMobileMenuOpen(false)}
+          className="fixed inset-0 bg-black/60 z-30 lg:hidden"
+        />
+      )}
+
+      {/* Contenedor del Sidebar */}
+      <div
+        className={`fixed inset-y-0 left-0 z-40 transform transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 ${
+          isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+        }`}
+      >
+        <Sidebar
+          navigation={navigation}
+          active={active}
+          setActive={handleSetActive}
+          usuario={{
+            nombre: usuarioSession.nombre,
+            rol: "Administradora",
+          }}
+          onLogout={handleLogout}
+        />
+      </div>
+
       <SuccessModal message={toastMessage} onClose={() => setToastMessage(null)} />
 
-      <main className="flex-1 p-6 md:p-8 overflow-y-auto flex flex-col space-y-4">
-        <div className="flex items-center justify-between pb-3 border-b border-gray-200/40">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-full bg-[#5cb838]/20 border border-[#5cb838]/40 flex items-center justify-center font-bold text-xs text-[#5cb838]">
+      <main className="flex-1 w-full min-w-0 p-4 sm:p-6 md:p-8 overflow-y-auto overflow-x-hidden flex flex-col space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-gray-200/40">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 rounded-full bg-[#5cb838]/20 border border-[#5cb838]/40 flex items-center justify-center font-bold text-xs text-[#5cb838] shrink-0">
               {usuarioSession.nombre.charAt(0).toUpperCase()}
             </div>
-            <div>
-              <p className="text-xs font-bold leading-none">{usuarioSession.nombre}</p>
-              <p className="text-[10px] text-gray-400 mt-0.5 leading-none">{usuarioSession.email}</p>
+            <div className="min-w-0">
+              <p className="text-xs font-bold leading-none truncate">
+                {usuarioSession.nombre}
+              </p>
+              <p className="text-[10px] text-gray-400 mt-0.5 leading-none truncate">
+                {usuarioSession.email}
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider hidden sm:inline">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <span className="text-xs font-bold text-gray-400 uppercase tracking-wider hidden md:inline">
               Accesibilidad:
             </span>
 
@@ -304,7 +388,7 @@ export default function App() {
                 type="button"
                 title="Tamaño Normal"
                 onClick={() => changeFontSize("normal")}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   fontSize === "normal"
                     ? "bg-[#5cb838] text-[#14231f]"
                     : "text-gray-600 hover:bg-gray-100"
@@ -316,7 +400,7 @@ export default function App() {
                 type="button"
                 title="Tamaño Grande"
                 onClick={() => changeFontSize("large")}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   fontSize === "large"
                     ? "bg-[#5cb838] text-[#14231f]"
                     : "text-gray-600 hover:bg-gray-100"
@@ -328,7 +412,7 @@ export default function App() {
                 type="button"
                 title="Tamaño Muy Grande"
                 onClick={() => changeFontSize("xlarge")}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
+                className={`px-2 sm:px-2.5 py-1 rounded-lg text-xs font-bold transition cursor-pointer ${
                   fontSize === "xlarge"
                     ? "bg-[#5cb838] text-[#14231f]"
                     : "text-gray-600 hover:bg-gray-100"
@@ -347,21 +431,35 @@ export default function App() {
                   : "bg-white text-gray-800 border-gray-200 hover:bg-gray-50"
               }`}
             >
-              {isDarkMode ? "🌙 Modo Oscuro" : "☀️ Modo Claro"}
+              {isDarkMode ? "🌙 Oscuro" : "☀️ Claro"}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleVerBienvenida}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition shadow-sm cursor-pointer ${
+                isDarkMode
+                  ? "bg-[#14231f] text-emerald-200 border-emerald-500/30 hover:bg-[#1a2e29]"
+                  : "bg-white text-gray-700 border-gray-200 hover:bg-gray-50"
+              }`}
+            >
+              Ver portada
             </button>
 
             <button
               type="button"
               onClick={handleLogout}
-              className="px-3 py-1.5 rounded-xl text-xs font-bold bg-red-950/40 text-red-300 border border-red-500/40 hover:bg-red-900/60 transition cursor-pointer"
+              className="hidden lg:inline-flex px-3 py-1.5 rounded-xl text-xs font-bold bg-red-950/40 text-red-300 border border-red-500/40 hover:bg-red-900/60 transition cursor-pointer"
             >
               Salir
             </button>
           </div>
         </div>
 
-        <div className="flex-1">
-          {active === "dashboard" && <DashboardView onNavigate={(tab) => handleSetActive(tab)} />}
+        <div className="flex-1 w-full min-w-0">
+          {active === "dashboard" && (
+            <DashboardView onNavigate={(tab) => handleSetActive(tab)} />
+          )}
 
           {active === "monitor" && (
             <MonitorView

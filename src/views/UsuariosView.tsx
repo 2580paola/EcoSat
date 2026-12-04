@@ -126,25 +126,25 @@ function IconoRol({ rol }: { rol: RolUsuario }) {
   switch (rol) {
     case "Técnico":
       return (
-        <span className="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-bold border border-emerald-200 flex items-center gap-1.5 w-max">
+        <span className="bg-emerald-50 text-emerald-700 px-2.5 py-1 rounded-full text-xs font-bold border border-emerald-200 flex items-center gap-1.5 w-max whitespace-nowrap">
           🛠️ Técnico
         </span>
       );
     case "Auditora":
       return (
-        <span className="bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full text-xs font-bold border border-purple-200 flex items-center gap-1.5 w-max">
+        <span className="bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full text-xs font-bold border border-purple-200 flex items-center gap-1.5 w-max whitespace-nowrap">
           📋 Auditora
         </span>
       );
     case "Analista":
       return (
-        <span className="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full text-xs font-bold border border-blue-200 flex items-center gap-1.5 w-max">
+        <span className="bg-blue-50 text-blue-700 px-2.5 py-1 rounded-full text-xs font-bold border border-blue-200 flex items-center gap-1.5 w-max whitespace-nowrap">
           📊 Analista
         </span>
       );
     default:
       return (
-        <span className="bg-gray-50 text-gray-700 px-2.5 py-1 rounded-full text-xs font-bold border border-gray-200 flex items-center gap-1.5 w-max">
+        <span className="bg-gray-50 text-gray-700 px-2.5 py-1 rounded-full text-xs font-bold border border-gray-200 flex items-center gap-1.5 w-max whitespace-nowrap">
           🛡️ Administrador
         </span>
       );
@@ -155,25 +155,25 @@ function BadgeEstado({ estado }: { estado: EstadoUsuario }) {
   switch (estado) {
     case "Activo":
       return (
-        <span className="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full border border-emerald-300 flex items-center gap-1.5 w-max">
+        <span className="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-3 py-1 rounded-full border border-emerald-300 flex items-center gap-1.5 w-max whitespace-nowrap">
           ● Activo
         </span>
       );
     case "Inactivo":
       return (
-        <span className="bg-gray-100 text-gray-700 text-xs font-bold px-3 py-1 rounded-full border border-gray-300 flex items-center gap-1.5 w-max">
+        <span className="bg-gray-100 text-gray-700 text-xs font-bold px-3 py-1 rounded-full border border-gray-300 flex items-center gap-1.5 w-max whitespace-nowrap">
           ○ Inactivo
         </span>
       );
     case "Suspendido":
       return (
-        <span className="bg-rose-100 text-rose-800 text-xs font-extrabold px-3 py-1 rounded-full border border-rose-300 flex items-center gap-1.5 w-max">
+        <span className="bg-rose-100 text-rose-800 text-xs font-extrabold px-3 py-1 rounded-full border border-rose-300 flex items-center gap-1.5 w-max whitespace-nowrap">
           ⛔ Suspendido
         </span>
       );
     case "Pendiente":
       return (
-        <span className="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full border border-amber-300 flex items-center gap-1.5 w-max">
+        <span className="bg-amber-100 text-amber-800 text-xs font-bold px-3 py-1 rounded-full border border-amber-300 flex items-center gap-1.5 w-max whitespace-nowrap">
           ⏳ Pendiente
         </span>
       );
@@ -365,7 +365,7 @@ export function UsuariosView() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5 min-w-0">
       <style>{`
         @keyframes ecosatKpiFloat {
           0%, 100% {
@@ -383,57 +383,65 @@ export function UsuariosView() {
         .ecosat-kpi-3:hover {
           animation-play-state: paused;
         }
+
+        @media (prefers-reduced-motion: reduce) {
+          .ecosat-kpi-1,
+          .ecosat-kpi-2,
+          .ecosat-kpi-3 {
+            animation: none;
+          }
+        }
       `}</style>
 
       {/* 3 Tarjetas de Resumen con animación flotante e interacción */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-2">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 py-1 sm:py-2">
         <div
           onClick={() => setFiltroEstado("Todos")}
-          className="ecosat-kpi-1 bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:rotate-[0.6deg] hover:shadow-xl hover:border-emerald-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
+          className="ecosat-kpi-1 bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between gap-3 transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:rotate-[0.6deg] hover:shadow-xl hover:border-emerald-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group min-w-0"
         >
-          <div>
-            <span className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-emerald-700">
+          <div className="min-w-0">
+            <span className="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-emerald-700 block truncate">
               Total de Registrados
             </span>
-            <p className="text-2xl font-bold text-[#14231f] mt-0.5 transition-transform duration-300 group-hover:translate-x-1">
+            <p className="text-xl sm:text-2xl font-bold text-[#14231f] mt-0.5 transition-transform duration-300 group-hover:translate-x-1">
               {stats.total} Usuarios
             </p>
           </div>
-          <span className="text-2xl p-2 bg-emerald-50 rounded-xl transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:shadow-md">
+          <span className="text-2xl p-2 bg-emerald-50 rounded-xl transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:shadow-md shrink-0">
             👥
           </span>
         </div>
 
         <div
           onClick={() => setFiltroEstado("Activo")}
-          className="ecosat-kpi-2 bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:-rotate-[0.6deg] hover:shadow-xl hover:border-emerald-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
+          className="ecosat-kpi-2 bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between gap-3 transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:-rotate-[0.6deg] hover:shadow-xl hover:border-emerald-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group min-w-0"
         >
-          <div>
-            <span className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-emerald-700">
+          <div className="min-w-0">
+            <span className="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-emerald-700 block truncate">
               Usuarios Activos
             </span>
-            <p className="text-2xl font-bold text-emerald-700 mt-0.5 transition-transform duration-300 group-hover:translate-x-1">
+            <p className="text-xl sm:text-2xl font-bold text-emerald-700 mt-0.5 transition-transform duration-300 group-hover:translate-x-1">
               {stats.activos} Activos
             </p>
           </div>
-          <span className="text-2xl p-2 bg-emerald-50 rounded-xl transition-all duration-300 group-hover:scale-125 group-hover:-rotate-12 group-hover:shadow-md">
+          <span className="text-2xl p-2 bg-emerald-50 rounded-xl transition-all duration-300 group-hover:scale-125 group-hover:-rotate-12 group-hover:shadow-md shrink-0">
             ✅
           </span>
         </div>
 
         <div
           onClick={() => setFiltroEstado("Pendiente")}
-          className="ecosat-kpi-3 bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:rotate-[0.6deg] hover:shadow-xl hover:border-rose-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group"
+          className="ecosat-kpi-3 bg-white p-4 rounded-2xl border border-[#e2e8e5] shadow-sm flex items-center justify-between gap-3 transition-all duration-300 ease-out hover:-translate-y-2.5 hover:scale-[1.03] hover:rotate-[0.6deg] hover:shadow-xl hover:border-rose-300 active:scale-[0.97] active:translate-y-0 cursor-pointer group min-w-0"
         >
-          <div>
-            <span className="text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-rose-500">
+          <div className="min-w-0">
+            <span className="text-[11px] sm:text-xs font-semibold text-gray-400 uppercase transition-colors group-hover:text-rose-500 block truncate">
               Suspendidos / Pendientes
             </span>
-            <p className="text-2xl font-bold text-rose-600 mt-0.5 transition-transform duration-300 group-hover:translate-x-1">
+            <p className="text-xl sm:text-2xl font-bold text-rose-600 mt-0.5 transition-transform duration-300 group-hover:translate-x-1">
               {stats.atencion} En revisión
             </p>
           </div>
-          <span className="text-2xl p-2 bg-rose-50 rounded-xl transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:shadow-md">
+          <span className="text-2xl p-2 bg-rose-50 rounded-xl transition-all duration-300 group-hover:scale-125 group-hover:rotate-12 group-hover:shadow-md shrink-0">
             ⛔
           </span>
         </div>
@@ -442,13 +450,13 @@ export function UsuariosView() {
       {avisoErrorDb && (
         <div
           role="alert"
-          className="text-xs font-bold px-4 py-3 rounded-xl flex items-center justify-between border shadow-sm bg-rose-50 border-rose-200 text-rose-800"
+          className="text-xs font-bold px-4 py-3 rounded-xl flex items-center justify-between gap-3 border shadow-sm bg-rose-50 border-rose-200 text-rose-800"
         >
-          <span>⚠️ {avisoErrorDb}</span>
+          <span className="break-words">⚠️ {avisoErrorDb}</span>
           <button
             type="button"
             onClick={() => setAvisoErrorDb("")}
-            className="text-current opacity-70 hover:opacity-100 font-bold ml-3"
+            className="text-current opacity-70 hover:opacity-100 font-bold cursor-pointer shrink-0"
           >
             ✕
           </button>
@@ -456,23 +464,23 @@ export function UsuariosView() {
       )}
 
       {/* Contenedor Principal de Búsqueda, Botón Agregar y Tabla */}
-      <div className="bg-white rounded-2xl border border-[#e2e8e5] p-5 shadow-sm space-y-4">
+      <div className="bg-white rounded-2xl border border-[#e2e8e5] p-4 sm:p-5 shadow-sm space-y-4 min-w-0">
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-          <div className="flex-1 relative">
+          <div className="flex-1 min-w-0">
             <input
               type="text"
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder="🔍 Buscar usuarios por nombre, correo o rol..."
-              className="w-full rounded-xl border border-gray-200 bg-[#f9fbf9] px-4 py-2.5 text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838]"
+              className="w-full rounded-xl border border-gray-200 bg-[#f9fbf9] px-3.5 sm:px-4 py-2.5 text-xs sm:text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838]"
             />
           </div>
 
-          <div className="flex gap-2 flex-wrap items-center">
+          <div className="flex flex-wrap gap-2 items-center">
             <select
               value={filtroRol}
               onChange={(e) => setFiltroRol(e.target.value)}
-              className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700"
+              className="flex-1 sm:flex-initial rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700"
             >
               <option value="Todos">Rol: Todos</option>
               <option value="Técnico">Técnico</option>
@@ -484,7 +492,7 @@ export function UsuariosView() {
             <select
               value={filtroEstado}
               onChange={(e) => setFiltroEstado(e.target.value)}
-              className="rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700"
+              className="flex-1 sm:flex-initial rounded-xl border border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-700"
             >
               <option value="Todos">Estado: Todos</option>
               <option value="Activo">Activo</option>
@@ -496,7 +504,7 @@ export function UsuariosView() {
             <button
               type="button"
               onClick={abrirModalNuevoUsuario}
-              className="bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm flex items-center gap-1.5 cursor-pointer"
+              className="w-full sm:w-auto justify-center bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold px-4 py-2 rounded-xl text-xs transition shadow-sm flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               + Agregar usuario
             </button>
@@ -505,7 +513,7 @@ export function UsuariosView() {
 
         {/* Tabla Visual Enriquecida */}
         <div className="overflow-x-auto rounded-xl border border-gray-100">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
               <tr className="bg-[#f7faf8] text-gray-500 text-xs uppercase tracking-wider border-b border-gray-200">
                 <th className="py-3 px-4 font-bold">Usuario</th>
@@ -517,58 +525,74 @@ export function UsuariosView() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100 text-sm">
-              {usuariosFiltrados.map((u) => {
-                const iniciales = u.nombre
-                  .split(" ")
-                  .filter(Boolean)
-                  .map((n) => n[0])
-                  .join("")
-                  .substring(0, 2)
-                  .toUpperCase();
+              {usuariosFiltrados.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="py-8 px-4 text-center text-xs text-gray-500">
+                    No se encontraron usuarios con los filtros actuales.
+                  </td>
+                </tr>
+              ) : (
+                usuariosFiltrados.map((u) => {
+                  const iniciales = u.nombre
+                    .split(" ")
+                    .filter(Boolean)
+                    .map((n) => n[0])
+                    .join("")
+                    .substring(0, 2)
+                    .toUpperCase();
 
-                return (
-                  <tr key={u.id} className="hover:bg-gray-50/80 transition">
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-3">
-                        <div
-                          className={`w-9 h-9 rounded-xl ${u.avatarBg} text-white font-bold text-xs flex items-center justify-center shadow-sm shrink-0`}
+                  return (
+                    <tr key={u.id} className="hover:bg-gray-50/80 transition">
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div
+                            className={`w-9 h-9 rounded-xl ${u.avatarBg} text-white font-bold text-xs flex items-center justify-center shadow-sm shrink-0`}
+                          >
+                            {iniciales}
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#14231f] whitespace-nowrap">{u.nombre}</div>
+                            <div className="text-[11px] text-gray-400 font-mono whitespace-nowrap">
+                              {u.codigo}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="py-3 px-4 text-gray-600 text-xs font-medium whitespace-nowrap">
+                        {u.correo}
+                      </td>
+
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <IconoRol rol={u.rol} />
+                      </td>
+
+                      <td className="py-3 px-4 text-xs text-gray-500 font-medium whitespace-nowrap">
+                        {u.ultimoAcceso}
+                      </td>
+
+                      <td className="py-3 px-4 whitespace-nowrap">
+                        <BadgeEstado estado={u.estado} />
+                      </td>
+
+                      <td className="py-3 px-4 text-right whitespace-nowrap">
+                        <select
+                          value={u.estado}
+                          onChange={(e) =>
+                            cambiarEstadoUsuario(u.id, e.target.value as EstadoUsuario)
+                          }
+                          className="text-xs bg-gray-50 hover:bg-gray-100 border border-gray-200 font-semibold px-2.5 py-1.5 rounded-lg text-gray-700 cursor-pointer"
                         >
-                          {iniciales}
-                        </div>
-                        <div>
-                          <div className="font-bold text-[#14231f]">{u.nombre}</div>
-                          <div className="text-[11px] text-gray-400 font-mono">{u.codigo}</div>
-                        </div>
-                      </div>
-                    </td>
-
-                    <td className="py-3 px-4 text-gray-600 text-xs font-medium">{u.correo}</td>
-
-                    <td className="py-3 px-4">
-                      <IconoRol rol={u.rol} />
-                    </td>
-
-                    <td className="py-3 px-4 text-xs text-gray-500 font-medium">{u.ultimoAcceso}</td>
-
-                    <td className="py-3 px-4">
-                      <BadgeEstado estado={u.estado} />
-                    </td>
-
-                    <td className="py-3 px-4 text-right">
-                      <select
-                        value={u.estado}
-                        onChange={(e) => cambiarEstadoUsuario(u.id, e.target.value as EstadoUsuario)}
-                        className="text-xs bg-gray-50 hover:bg-gray-100 border border-gray-200 font-semibold px-2 py-1 rounded-lg text-gray-700 cursor-pointer"
-                      >
-                        <option value="Activo">🟢 Activo</option>
-                        <option value="Inactivo">⚪ Inactivo</option>
-                        <option value="Suspendido">🔴 Suspendido</option>
-                        <option value="Pendiente">🟡 Pendiente</option>
-                      </select>
-                    </td>
-                  </tr>
-                );
-              })}
+                          <option value="Activo">🟢 Activo</option>
+                          <option value="Inactivo">⚪ Inactivo</option>
+                          <option value="Suspendido">🔴 Suspendido</option>
+                          <option value="Pendiente">🟡 Pendiente</option>
+                        </select>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
@@ -577,22 +601,22 @@ export function UsuariosView() {
       {/* Modal para Agregar Nuevo Usuario */}
       {modalAbierto && (
         <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#e2e8e5]">
-            <div className="p-4 bg-[#14231f] text-white flex items-center justify-between">
-              <div>
+          <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#e2e8e5] max-h-[90dvh] flex flex-col">
+            <div className="p-4 bg-[#14231f] text-white flex items-center justify-between gap-2 shrink-0">
+              <div className="min-w-0">
                 <h2 className="font-bold text-base">Nuevo usuario</h2>
                 <p className="text-xs text-gray-300">Registra un integrante en el sistema Eco Sat.</p>
               </div>
               <button
                 type="button"
                 onClick={() => setModalAbierto(false)}
-                className="text-gray-300 hover:text-white text-lg font-bold px-2"
+                className="text-gray-300 hover:text-white text-lg font-bold px-2 cursor-pointer shrink-0"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleAgregarUsuario} className="p-5 space-y-4 text-xs">
+            <form onSubmit={handleAgregarUsuario} className="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto">
               {errorForm && (
                 <p className="text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2 font-semibold">
                   {errorForm}
@@ -651,18 +675,18 @@ export function UsuariosView() {
                 </div>
               </div>
 
-              <div className="pt-2 flex justify-end gap-2 border-t border-gray-100">
+              <div className="pt-2 flex flex-col-reverse sm:flex-row justify-end gap-2 border-t border-gray-100">
                 <button
                   type="button"
                   onClick={() => setModalAbierto(false)}
-                  className="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold transition"
+                  className="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold transition cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={guardando}
-                  className="px-4 py-2 rounded-xl bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold transition disabled:opacity-60"
+                  className="px-4 py-2 rounded-xl bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold transition disabled:opacity-60 cursor-pointer"
                 >
                   {guardando ? "Guardando..." : "Guardar usuario"}
                 </button>
@@ -675,16 +699,16 @@ export function UsuariosView() {
       {/* Modal de Confirmación: ¡REGISTRO EXITOSO! */}
       {modalExitoAbierto && (
         <div className="fixed inset-0 bg-black/55 backdrop-blur-[2px] z-50 flex items-center justify-center p-4">
-          <div className="bg-[#112419] border-2 border-[#5cb838] rounded-3xl max-w-md w-full px-7 py-8 text-center shadow-2xl space-y-5">
-            <div className="mx-auto w-16 h-16 rounded-full bg-[#5cb838] text-[#0b1810] flex items-center justify-center shadow-md">
-              <span className="text-3xl font-black leading-none">✓</span>
+          <div className="bg-[#112419] border-2 border-[#5cb838] rounded-3xl max-w-md w-full px-6 py-7 sm:px-7 sm:py-8 text-center shadow-2xl space-y-5">
+            <div className="mx-auto w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#5cb838] text-[#0b1810] flex items-center justify-center shadow-md">
+              <span className="text-2xl sm:text-3xl font-black leading-none">✓</span>
             </div>
 
             <div className="space-y-1.5">
-              <h3 className="text-xl font-black tracking-wide text-white uppercase">
+              <h3 className="text-lg sm:text-xl font-black tracking-wide text-white uppercase">
                 ¡REGISTRO EXITOSO!
               </h3>
-              <p className="text-sm font-medium text-emerald-100/90">
+              <p className="text-xs sm:text-sm font-medium text-emerald-100/90">
                 {mensajeExitoSubtitulo}
               </p>
             </div>
