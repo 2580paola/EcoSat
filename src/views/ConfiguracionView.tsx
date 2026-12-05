@@ -20,6 +20,7 @@ interface SesionGuardada {
 const STORAGE_CHAT_ACTIVO = "ecosat_config_chat_activo_v3";
 const STORAGE_HISTORIAL_SESIONES = "ecosat_config_sesiones_v3";
 const CORREO_ADMIN_DESTINO = "anaperdomoavila19@gmail.com";
+const BACKEND_URL = import.meta.env.VITE_BACKEND_URL?.trim() || "";
 
 const RESPUESTAS_RAPIDAS: { etiqueta: string; respuesta: string }[] = [
   {
@@ -221,11 +222,18 @@ export function ConfiguracionView() {
     }
   }, [mensajes, escribiendoAsistente]);
 
-  // Petición al backend local para enviar el correo a anaperdomoavila19@gmail.com
+  // Petición al backend configurado (si existe) para enviar el correo a anaperdomoavila19@gmail.com
   const enviarNotificacionGmail = async (resumenAlertas: string) => {
+    if (!BACKEND_URL) {
+      return {
+        ok: true,
+        sinBackend: true,
+      };
+    }
+
     try {
       setEnviandoCorreo(true);
-      const respuesta = await fetch("http://localhost:3001/api/enviar-notificacion", {
+      const respuesta = await fetch(`${BACKEND_URL}/api/enviar-notificacion`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -243,11 +251,11 @@ export function ConfiguracionView() {
         };
       }
 
-      return { ok: true };
+      return { ok: true, sinBackend: false };
     } catch {
       return {
         ok: false,
-        detalle: "No se pudo conectar con el servidor backend en http://localhost:3001.",
+        detalle: `No se pudo conectar con el servidor backend en ${BACKEND_URL}.`,
       };
     } finally {
       setEnviandoCorreo(false);
@@ -273,6 +281,14 @@ export function ConfiguracionView() {
       if (!resultadoEnvio.ok) {
         setMensajeModal(
           `Preferencias guardadas a las ${fechaHora}, pero ocurrió un detalle al enviar el correo a ${CORREO_ADMIN_DESTINO}: ${resultadoEnvio.detalle}`
+        );
+        setModalNotifAbierto(true);
+        return;
+      }
+
+      if (resultadoEnvio.sinBackend) {
+        setMensajeModal(
+          `Preferencias guardadas a las ${fechaHora} (canal "${canalAlerta}" registrado en el panel; sin servidor de correo externo configurado en producción).`
         );
         setModalNotifAbierto(true);
         return;
@@ -556,38 +572,41 @@ export function ConfiguracionView() {
     setEscribiendoAsistente(true);
 
     try {
-      const respuestaBackend = await fetch("http://localhost:3001/api/asistente-agricola", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          pregunta: textoLimpio,
-          imagenBase64: fotoCopia?.url,
-          mimeType: fotoCopia?.url?.split(";")[0]?.replace("data:", "") || "image/jpeg",
-        }),
-      });
+      if (BACKEND_URL) {
+        const respuestaBackend = await fetch(`${BACKEND_URL}/api/asistente-agricola`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            pregunta: textoLimpio,
+            imagenBase64: fotoCopia?.url,
+            mimeType: fotoCopia?.url?.split(";")[0]?.replace("data:", "") || "image/jpeg",
+          }),
+        });
 
-      const data = await respuestaBackend.json().catch(() => ({}));
+        const data = await respuestaBackend.json().catch(() => ({}));
 
-      if (respuestaBackend.ok && data.success && data.respuesta) {
-        const msgBot: MensajeAsistente = {
-          id: `b-${Date.now() + 1}`,
-          autor: "asistente",
-          texto: data.respuesta,
-          hora: obtenerHoraActual(),
-          etiquetaTema: "Gemini AI · Agricultura",
-        };
-        setMensajes((prev) => [...prev, msgBot]);
-      } else {
-        const resultadoLocal = generarRespuestaAgricola(textoUsuario, tieneFoto, fotoCopia?.nombre);
-        const msgBot: MensajeAsistente = {
-          id: `b-${Date.now() + 1}`,
-          autor: "asistente",
-          texto: resultadoLocal.texto,
-          hora: obtenerHoraActual(),
-          etiquetaTema: resultadoLocal.tema,
-        };
-        setMensajes((prev) => [...prev, msgBot]);
+        if (respuestaBackend.ok && data.success && data.respuesta) {
+          const msgBot: MensajeAsistente = {
+            id: `b-${Date.now() + 1}`,
+            autor: "asistente",
+            texto: data.respuesta,
+            hora: obtenerHoraActual(),
+            etiquetaTema: "Asistente Agrícola",
+          };
+          setMensajes((prev) => [...prev, msgBot]);
+          return;
+        }
       }
+
+      const resultadoLocal = generarRespuestaAgricola(textoUsuario, tieneFoto, fotoCopia?.nombre);
+      const msgBot: MensajeAsistente = {
+        id: `b-${Date.now() + 1}`,
+        autor: "asistente",
+        texto: resultadoLocal.texto,
+        hora: obtenerHoraActual(),
+        etiquetaTema: resultadoLocal.tema,
+      };
+      setMensajes((prev) => [...prev, msgBot]);
     } catch {
       const resultadoLocal = generarRespuestaAgricola(textoUsuario, tieneFoto, fotoCopia?.nombre);
       const msgBot: MensajeAsistente = {
@@ -595,7 +614,7 @@ export function ConfiguracionView() {
         autor: "asistente",
         texto: resultadoLocal.texto,
         hora: obtenerHoraActual(),
-        etiquetaTema: "Modo Local",
+        etiquetaTema: resultadoLocal.tema,
       };
       setMensajes((prev) => [...prev, msgBot]);
     } finally {
