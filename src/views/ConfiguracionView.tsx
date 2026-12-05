@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
+import emailjs from "@emailjs/browser";
 
 interface MensajeAsistente {
   id: string;
@@ -21,6 +22,11 @@ const STORAGE_CHAT_ACTIVO = "ecosat_config_chat_activo_v3";
 const STORAGE_HISTORIAL_SESIONES = "ecosat_config_sesiones_v3";
 const CORREO_ADMIN_DESTINO = "anaperdomoavila19@gmail.com";
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL?.trim() || "";
+
+// Configura tus credenciales de EmailJS (o variables VITE_EMAILJS_* en Vercel)
+const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim() || "TU_SERVICE_ID";
+const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim() || "TU_TEMPLATE_ID";
+const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim() || "TU_PUBLIC_KEY";
 
 const RESPUESTAS_RAPIDAS: { etiqueta: string; respuesta: string }[] = [
   {
@@ -222,40 +228,46 @@ export function ConfiguracionView() {
     }
   }, [mensajes, escribiendoAsistente]);
 
-  // Petición al backend configurado (si existe) para enviar el correo a anaperdomoavila19@gmail.com
+  // Envío real por EmailJS a anaperdomoavila19@gmail.com
   const enviarNotificacionGmail = async (resumenAlertas: string) => {
-    if (!BACKEND_URL) {
+    const tieneCredencialesEmailJS =
+      EMAILJS_SERVICE_ID !== "TU_SERVICE_ID" &&
+      EMAILJS_TEMPLATE_ID !== "TU_TEMPLATE_ID" &&
+      EMAILJS_PUBLIC_KEY !== "TU_PUBLIC_KEY" &&
+      Boolean(EMAILJS_SERVICE_ID) &&
+      Boolean(EMAILJS_TEMPLATE_ID) &&
+      Boolean(EMAILJS_PUBLIC_KEY);
+
+    if (!tieneCredencialesEmailJS) {
       return {
-        ok: true,
-        sinBackend: true,
+        ok: false,
+        detalle:
+          "Falta configurar Service ID, Template ID o Public Key de EmailJS en ConfiguracionView.tsx.",
       };
     }
 
     try {
       setEnviandoCorreo(true);
-      const respuesta = await fetch(`${BACKEND_URL}/api/enviar-notificacion`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          destinatario: CORREO_ADMIN_DESTINO,
-          asunto: "🌿 EcoSat — Confirmación de Alertas y Notificaciones",
-          mensaje: `Se han actualizado las preferencias de alerta en la plataforma EcoSat:<br/><br/>${resumenAlertas}`,
-        }),
-      });
 
-      const data = await respuesta.json().catch(() => ({}));
-      if (!respuesta.ok || data?.success === false) {
-        return {
-          ok: false,
-          detalle: data?.error || "El servidor de correos no pudo procesar la solicitud.",
-        };
-      }
+      await emailjs.send(
+        EMAILJS_SERVICE_ID,
+        EMAILJS_TEMPLATE_ID,
+        {
+          to_email: CORREO_ADMIN_DESTINO,
+          subject: "EcoSat — Confirmación de Alertas y Notificaciones",
+          resumenAlertas,
+          message: resumenAlertas,
+        },
+        {
+          publicKey: EMAILJS_PUBLIC_KEY,
+        }
+      );
 
-      return { ok: true, sinBackend: false };
+      return { ok: true };
     } catch {
       return {
         ok: false,
-        detalle: `No se pudo conectar con el servidor backend en ${BACKEND_URL}.`,
+        detalle: "No se pudo enviar el correo a través de EmailJS.",
       };
     } finally {
       setEnviandoCorreo(false);
@@ -269,11 +281,11 @@ export function ConfiguracionView() {
     });
 
     const resumen = `
-- Canal de alerta: <b>${canalAlerta}</b><br/>
-- Alertas de cambio de suelo (NDVI): <b>${notifCriticas ? "Activas" : "Inactivas"}</b><br/>
-- Alertas hídricas: <b>${notifHidricas ? "Activas" : "Inactivas"}</b><br/>
-- Resumen diario: <b>${notifResumenDiario ? "Activo" : "Inactivo"}</b>
-    `;
+- Canal de alerta: ${canalAlerta}
+- Alertas de cambio de suelo (NDVI): ${notifCriticas ? "Activas" : "Inactivas"}
+- Alertas hídricas: ${notifHidricas ? "Activas" : "Inactivas"}
+- Resumen diario: ${notifResumenDiario ? "Activo" : "Inactivo"}
+    `.trim();
 
     if (canalAlerta === "Panel y Correo") {
       const resultadoEnvio = await enviarNotificacionGmail(resumen);
@@ -286,22 +298,14 @@ export function ConfiguracionView() {
         return;
       }
 
-      if (resultadoEnvio.sinBackend) {
-        setMensajeModal(
-          `Preferencias guardadas a las ${fechaHora} (canal "${canalAlerta}" registrado en el panel; sin servidor de correo externo configurado en producción).`
-        );
-        setModalNotifAbierto(true);
-        return;
-      }
-
       setMensajeModal(
-        `Preferencias guardadas a las ${fechaHora}. Se envió una notificación a ${CORREO_ADMIN_DESTINO}.`
+        `Preferencias guardadas y registradas a las ${fechaHora}; notificación enviada al correo ${CORREO_ADMIN_DESTINO}.`
       );
       setModalNotifAbierto(true);
       return;
     }
 
-    setMensajeModal(`Preferencias guardadas a las ${fechaHora} (modo Solo Panel).`);
+    setMensajeModal(`Preferencias guardadas y registradas a las ${fechaHora} (modo Solo Panel).`);
     setModalNotifAbierto(true);
   };
 
