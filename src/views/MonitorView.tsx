@@ -14,7 +14,7 @@ interface MonitorViewProps {
 }
 
 function BadgeVariable({ variable }: { variable: string }) {
-  const lower = variable.toLowerCase();
+  const lower = (variable || "").toLowerCase();
   if (lower.includes("incendio") || lower.includes("temperatura")) {
     return (
       <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200 whitespace-nowrap">
@@ -37,7 +37,7 @@ function BadgeVariable({ variable }: { variable: string }) {
 }
 
 function BadgeEstadoMonitor({ estado }: { estado: string }) {
-  const lower = estado.toLowerCase();
+  const lower = (estado || "").toLowerCase();
   if (lower.includes("normal") || lower.includes("óptimo") || lower.includes("optimo")) {
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-300 whitespace-nowrap">
@@ -65,50 +65,54 @@ export function MonitorView({ monitorRows, onOpenModal }: MonitorViewProps) {
   const [filterVariable, setFilterVariable] = useState("Todos");
 
   const variablesDisponibles = Array.from(
-    new Set(monitorRows.map((r) => r.variable).filter(Boolean))
+    new Set(monitorRows.map((r) => r.variable?.trim()).filter(Boolean))
   );
 
   const filteredRows = monitorRows.filter((row) => {
     const term = searchTerm.toLowerCase().trim();
+    const rowId = (row.id || "").toLowerCase();
+    const rowUbicacion = (row.ubicacion || "").toLowerCase();
+    const rowVariable = (row.variable || "").toLowerCase();
+
     const matchesSearch =
       !term ||
-      row.id.toLowerCase().includes(term) ||
-      row.ubicacion.toLowerCase().includes(term) ||
-      row.variable.toLowerCase().includes(term);
+      rowId.includes(term) ||
+      rowUbicacion.includes(term) ||
+      rowVariable.includes(term);
 
-    const matchesEstado = filterEstado === "Todos" || row.estado === filterEstado;
-    const matchesVariable = filterVariable === "Todos" || row.variable === filterVariable;
+    const matchesEstado =
+      filterEstado === "Todos" ||
+      row.estado.toLowerCase() === filterEstado.toLowerCase();
+
+    const matchesVariable =
+      filterVariable === "Todos" ||
+      row.variable.toLowerCase() === filterVariable.toLowerCase();
 
     return matchesSearch && matchesEstado && matchesVariable;
   });
 
   const totalRegistros = monitorRows.length;
   const pendientesRevision = monitorRows.filter((r) => {
-    const st = r.estado.toLowerCase();
-    return st !== "normal" && st !== "óptimo" && st !== "optimo";
+    const st = (r.estado || "").toLowerCase();
+    return !st.includes("normal") && !st.includes("óptimo") && !st.includes("optimo");
   }).length;
+
   const resueltosEstacion = monitorRows.filter((r) => {
-    const st = r.estado.toLowerCase();
-    return st === "normal" || st === "óptimo" || st === "optimo";
+    const st = (r.estado || "").toLowerCase();
+    return st.includes("normal") || st.includes("óptimo") || st.includes("optimo");
   }).length;
 
   return (
     <div className="space-y-6 w-full min-w-0">
       <style>{`
         @keyframes ecosatKpiFloat {
-          0%, 100% {
-            transform: translateY(0px);
-          }
-          50% {
-            transform: translateY(-6px);
-          }
+          0%, 100% { transform: translateY(0px); }
+          50% { transform: translateY(-6px); }
         }
         .ecosat-kpi-1 { animation: ecosatKpiFloat 3.2s ease-in-out infinite; }
         .ecosat-kpi-2 { animation: ecosatKpiFloat 3.6s ease-in-out 0.3s infinite; }
         .ecosat-kpi-3 { animation: ecosatKpiFloat 3.4s ease-in-out 0.6s infinite; }
-        .ecosat-kpi-1:hover,
-        .ecosat-kpi-2:hover,
-        .ecosat-kpi-3:hover {
+        .ecosat-kpi-1:hover, .ecosat-kpi-2:hover, .ecosat-kpi-3:hover {
           animation-play-state: paused;
         }
       `}</style>
@@ -253,8 +257,8 @@ export function MonitorView({ monitorRows, onOpenModal }: MonitorViewProps) {
               </tr>
             </thead>
             <tbody className="divide-y divide-[#e2e8e5]">
-              {filteredRows.map((row) => (
-                <tr key={`${row.id}-${row.ubicacion}`} className="hover:bg-[#f9fbf9] transition-colors">
+              {filteredRows.map((row, idx) => (
+                <tr key={`${row.id || 'est'}-${idx}`} className="hover:bg-[#f9fbf9] transition-colors">
                   <td className="py-3.5 px-4 sm:py-4 sm:px-6 font-mono text-xs font-bold text-[#14231f] whitespace-nowrap">
                     {row.id}
                   </td>

@@ -181,7 +181,7 @@ export function LoginView({ onLoginSuccess, onBackToWelcome }: LoginViewProps) {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-[#5cb838]/20 hover:bg-[#5cb838]/30 border border-[#5cb838]/50 px-3.5 py-2 text-xs font-extrabold text-[#9be17d] hover:text-white transition cursor-pointer shrink-0 shadow-sm"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Inicio Welcome</span>
+                <span>Inicio Principal</span>
               </button>
             </div>
 
@@ -298,7 +298,7 @@ export function LoginView({ onLoginSuccess, onBackToWelcome }: LoginViewProps) {
                 className="w-full rounded-xl bg-white/[0.05] hover:bg-white/[0.1] border border-emerald-500/35 text-[#9be17d] hover:text-white font-bold text-xs sm:text-sm py-2.5 px-4 flex items-center justify-center gap-2 transition cursor-pointer"
               >
                 <Home className="w-4 h-4" />
-                <span>Ir al inicio de Welcome</span>
+                <span>Ir al inicio Principal</span>
               </button>
             </form>
 

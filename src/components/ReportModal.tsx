@@ -1,137 +1,150 @@
-import { useState, useEffect } from "react";
+import React, { useState, useEffect } from "react";
 
 interface ReportModalProps {
   isOpen: boolean;
   onClose: () => void;
   type: string;
-  onSubmit: (data: string[]) => void;
+  onSubmit: (formData: string[]) => void;
 }
 
-export function ReportModal({ isOpen, onClose, type, onSubmit }: ReportModalProps) {
-  // 1. Estado para Parcelas
-  const [predio, setPredio] = useState("");
-  const [cultivo, setCultivo] = useState("Aguacate");
-  const [municipio, setMunicipio] = useState("Uruapan");
-  const [estadoParcela, setEstadoParcela] = useState("En revisión");
-
-  // 2. Estado para Denuncias Ciudadanas
-  const [categoriaDenuncia, setCategoriaDenuncia] = useState("Contaminación hídrica");
-  const [ubicacionDenuncia, setUbicacionDenuncia] = useState("Uruapan");
-  const [estadoDenuncia, setEstadoDenuncia] = useState("Nueva");
-
-  // 3. Estado para Monitoreo Ambiental
-  const [ubicacionMonitoreo, setUbicacionMonitoreo] = useState("");
-  const [variableMonitoreo, setVariableMonitoreo] = useState("Turbidez del agua");
-  const [estadoMonitoreo, setEstadoMonitoreo] = useState("Atención");
-
-  // 4. Estado para Usuarios y Formularios Estándar
+export function ReportModal({
+  isOpen,
+  onClose,
+  type,
+  onSubmit,
+}: ReportModalProps) {
   const [campo1, setCampo1] = useState("");
   const [campo2, setCampo2] = useState("");
-  const [campo3, setCampo3] = useState("Técnico");
+  const [campo3, setCampo3] = useState("");
+  const [campo4, setCampo4] = useState("");
 
-  // Reiniciar valores al abrir el modal
   useEffect(() => {
     if (isOpen) {
-      setPredio("");
-      setCultivo("Aguacate");
-      setMunicipio("Uruapan");
-      setEstadoParcela("En revisión");
-
-      setCategoriaDenuncia("Contaminación hídrica");
-      setUbicacionDenuncia("Uruapan");
-      setEstadoDenuncia("Nueva");
-
-      setUbicacionMonitoreo("");
-      setVariableMonitoreo("Turbidez del agua");
-      setEstadoMonitoreo("Atención");
-
       setCampo1("");
-      setCampo2("");
-      setCampo3("Técnico");
+      if (type === "parcelas") {
+        setCampo2("Aguacate");
+        setCampo3("");
+        setCampo4("En revisión");
+      } else if (type === "usuarios") {
+        setCampo2("");
+        setCampo3("Técnico");
+        setCampo4("");
+      } else if (type === "denuncias") {
+        setCampo1("Tala ilegal");
+        setCampo2("");
+        setCampo3("Nueva");
+        setCampo4("");
+      } else {
+        // MONITOREO AMBIENTAL
+        setCampo2("Turbidez del agua");
+        setCampo3("Normal");
+        setCampo4("");
+      }
     }
-  }, [isOpen]);
+  }, [isOpen, type]);
 
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (type === "parcelas") {
-      onSubmit([predio, cultivo, municipio, estadoParcela]);
-    } else if (type === "denuncias") {
-      onSubmit([categoriaDenuncia, ubicacionDenuncia, estadoDenuncia]);
-    } else if (type === "monitor") {
-      onSubmit([ubicacionMonitoreo, variableMonitoreo, estadoMonitoreo]);
-    } else {
-      onSubmit([campo1, campo2, campo3]);
-    }
-    onClose();
+    onSubmit([campo1, campo2, campo3, campo4]);
   };
 
+  let titulo = "Nuevo Registro";
+  let subtitulo = "Completa la información para agregar el registro en el sistema.";
+  let botonTexto = "Guardar Registro";
+
+  if (type === "parcelas") {
+    titulo = "Registrar nueva parcela";
+    subtitulo = "Ingresa los detalles del predio y cultivo en Michoacán.";
+    botonTexto = "Guardar Parcela";
+  } else if (type === "usuarios") {
+    titulo = "Agregar nuevo usuario";
+    subtitulo = "Registra un nuevo integrante dentro del sistema EcoSat.";
+    botonTexto = "Guardar Usuario";
+  } else if (type === "denuncias") {
+    titulo = "Nueva denuncia ciudadana";
+    subtitulo = "Reporta una anomalía ambiental o tala no autorizada.";
+    botonTexto = "Enviar Denuncia";
+  } else {
+    titulo = "Nuevo punto de monitoreo";
+    subtitulo = "Registra una estación o punto de control ambiental.";
+    botonTexto = "Guardar Registro";
+  }
+
   return (
-    <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl relative">
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 font-bold"
+    <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+      <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#e2e8e5] max-h-[90dvh] flex flex-col">
+        <div className="p-4 bg-[#14231f] text-white flex items-center justify-between gap-2 shrink-0">
+          <div className="min-w-0">
+            <h2 className="font-bold text-base">{titulo}</h2>
+            <p className="text-xs text-gray-300">{subtitulo}</p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-gray-300 hover:text-white text-lg font-bold px-2 cursor-pointer shrink-0"
+          >
+            ✕
+          </button>
+        </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="p-4 sm:p-5 space-y-4 text-xs overflow-y-auto"
         >
-          ✕
-        </button>
-
-        <h2 className="text-xl font-bold text-[#14231f] mb-4">
-          {type === "parcelas" && "Registrar nueva parcela"}
-          {type === "denuncias" && "Registrar nueva denuncia ciudadana"}
-          {type === "monitor" && "Nuevo punto de monitoreo"}
-          {type !== "parcelas" && type !== "denuncias" && type !== "monitor" && "Nuevo registro"}
-        </h2>
-
-        <form onSubmit={handleSubmit} className="space-y-4">
-          {/* SECCIÓN A: PARCELAS */}
           {type === "parcelas" && (
             <>
               <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Nombre del Predio / Rancho</label>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Nombre del predio / huerto
+                </label>
                 <input
                   type="text"
                   required
-                  placeholder="Ej. Huerto San José"
-                  value={predio}
-                  onChange={(e) => setPredio(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
+                  value={campo1}
+                  onChange={(e) => setCampo1(e.target.value)}
+                  placeholder="Ej. Huerto San Francisco"
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838]"
                 />
               </div>
+
               <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Tipo de Cultivo</label>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Tipo de cultivo
+                </label>
                 <select
-                  value={cultivo}
-                  onChange={(e) => setCultivo(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
+                  value={campo2}
+                  onChange={(e) => setCampo2(e.target.value)}
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 bg-white focus:outline-none focus:border-[#5cb838]"
                 >
                   <option value="Aguacate">🥑 Aguacate</option>
                   <option value="Fresa">🍓 Fresa</option>
                 </select>
               </div>
+
               <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Municipio (Ubicación)</label>
-                <select
-                  value={municipio}
-                  onChange={(e) => setMunicipio(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
-                >
-                  <option value="Uruapan">Uruapan</option>
-                  <option value="Zamora">Zamora</option>
-                  <option value="Los Reyes">Los Reyes</option>
-                  <option value="Maravatío">Maravatío</option>
-                  <option value="Tlalpujahua">Tlalpujahua</option>
-                  <option value="Morelia">Morelia</option>
-                </select>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Municipio
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={campo3}
+                  onChange={(e) => setCampo3(e.target.value)}
+                  placeholder="Ej. Uruapan, Zamora, Los Reyes..."
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838]"
+                />
               </div>
+
               <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Estado</label>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Estado inicial
+                </label>
                 <select
-                  value={estadoParcela}
-                  onChange={(e) => setEstadoParcela(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
+                  value={campo4}
+                  onChange={(e) => setCampo4(e.target.value)}
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 bg-white"
                 >
                   <option value="En revisión">En revisión</option>
                   <option value="Validada">Validada</option>
@@ -141,151 +154,168 @@ export function ReportModal({ isOpen, onClose, type, onSubmit }: ReportModalProp
             </>
           )}
 
-          {/* SECCIÓN B: DENUNCIAS CIUDADANAS */}
-          {type === "denuncias" && (
+          {type === "usuarios" && (
             <>
               <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Categoría del Reporte</label>
-                <select
-                  value={categoriaDenuncia}
-                  onChange={(e) => setCategoriaDenuncia(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
-                >
-                  <option value="Contaminación hídrica">Contaminación hídrica</option>
-                  <option value="Tala no autorizada">Tala no autorizada</option>
-                  <option value="Cambio de uso de suelo">Cambio de uso de suelo</option>
-                  <option value="Incendio forestal">Incendio forestal</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Ubicación / Municipio</label>
-                <select
-                  value={ubicacionDenuncia}
-                  onChange={(e) => setUbicacionDenuncia(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
-                >
-                  <option value="Uruapan">Uruapan</option>
-                  <option value="Zamora">Zamora</option>
-                  <option value="Los Reyes">Los Reyes</option>
-                  <option value="Maravatío">Maravatío</option>
-                  <option value="Tlalpujahua">Tlalpujahua</option>
-                  <option value="Morelia">Morelia</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Estado de la Denuncia</label>
-                <select
-                  value={estadoDenuncia}
-                  onChange={(e) => setEstadoDenuncia(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
-                >
-                  <option value="Nueva">Nueva</option>
-                  <option value="En análisis">En análisis</option>
-                  <option value="Asignada">Asignada</option>
-                  <option value="Crítico">Crítico</option>
-                </select>
-              </div>
-            </>
-          )}
-
-          {/* SECCIÓN C: MONITOREO AMBIENTAL */}
-          {type === "monitor" && (
-            <>
-              <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Ubicación / Sector</label>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Nombre completo
+                </label>
                 <input
                   type="text"
                   required
-                  placeholder="Ej. Río Valle Colín o Mich Zitacuaro"
-                  value={ubicacionMonitoreo}
-                  onChange={(e) => setUbicacionMonitoreo(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
-                />
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Variable Ambiental</label>
-                <select
-                  value={variableMonitoreo}
-                  onChange={(e) => setVariableMonitoreo(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
-                >
-                  <option value="Turbidez del agua">💧 Turbidez del agua</option>
-                  <option value="Tala ilegal">🪓 Tala ilegal</option>
-                  <option value="Incendio">🔥 Incendio</option>
-                  <option value="Crecimiento de Clorofila">🌿 Crecimiento de Clorofila</option>
-                  <option value="Cobertura vegetal">🌿 Cobertura vegetal</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Estado / Estatus</label>
-                <select
-                  value={estadoMonitoreo}
-                  onChange={(e) => setEstadoMonitoreo(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
-                >
-                  <option value="Atención">Atención</option>
-                  <option value="Normal">Normal</option>
-                  <option value="Crítico">Crítico</option>
-                </select>
-              </div>
-            </>
-          )}
-
-          {/* SECCIÓN D: OTROS FORMULARIOS (Usuarios, etc.) */}
-          {type !== "parcelas" && type !== "denuncias" && type !== "monitor" && (
-            <>
-              <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Nombre / Usuario</label>
-                <input
-                  type="text"
-                  required
-                  placeholder="Nombre completo"
                   value={campo1}
                   onChange={(e) => setCampo1(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
+                  placeholder="Ej. Sofía Mendoza"
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838]"
                 />
               </div>
+
               <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Correo Electrónico</label>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Correo electrónico
+                </label>
                 <input
                   type="email"
                   required
-                  placeholder="correo@ecosat.mich"
                   value={campo2}
                   onChange={(e) => setCampo2(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
+                  placeholder="Ej. sofia.mendoza@ecosat.mich"
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838]"
                 />
               </div>
+
               <div>
-                <label className="text-xs font-semibold text-gray-600 block mb-1">Rol</label>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Rol asignado
+                </label>
                 <select
                   value={campo3}
                   onChange={(e) => setCampo3(e.target.value)}
-                  className="w-full bg-[#f4f7f5] border border-[#d8e2dc] rounded-xl px-4 py-2 text-sm focus:outline-none focus:border-[#5cb838]"
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 bg-white"
                 >
                   <option value="Técnico">Técnico</option>
                   <option value="Auditora">Auditora</option>
                   <option value="Analista">Analista</option>
+                  <option value="Administrador">Administrador</option>
                 </select>
               </div>
             </>
           )}
 
-          <div className="flex justify-end gap-3 pt-4">
+          {type === "denuncias" && (
+            <>
+              <div>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Categoría de la denuncia
+                </label>
+                <select
+                  value={campo1}
+                  onChange={(e) => setCampo1(e.target.value)}
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 bg-white"
+                >
+                  <option value="Tala ilegal">Tala ilegal</option>
+                  <option value="Contaminación hídrica">Contaminación hídrica</option>
+                  <option value="Cambio de uso de suelo">Cambio de uso de suelo</option>
+                  <option value="Quema no autorizada">Quema no autorizada</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Ubicación / Municipio
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={campo2}
+                  onChange={(e) => setCampo2(e.target.value)}
+                  placeholder="Ej. Uruapan, Michoacán"
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Estado de atención
+                </label>
+                <select
+                  value={campo3}
+                  onChange={(e) => setCampo3(e.target.value)}
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 bg-white"
+                >
+                  <option value="Nueva">Nueva</option>
+                  <option value="En análisis">En análisis</option>
+                  <option value="Asignada">Asignada</option>
+                </select>
+              </div>
+            </>
+          )}
+
+          {type !== "parcelas" && type !== "usuarios" && type !== "denuncias" && (
+            <>
+              <div>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Ubicación / Sector
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={campo1}
+                  onChange={(e) => setCampo1(e.target.value)}
+                  placeholder="Ej. Tlalpujahua Mich, Contepec, Zamora..."
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-sm text-[#14231f] focus:outline-none focus:border-[#5cb838]"
+                />
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Variable Ambiental
+                </label>
+                <select
+                  value={campo2}
+                  onChange={(e) => setCampo2(e.target.value)}
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 bg-white focus:outline-none focus:border-[#5cb838]"
+                >
+                  <option value="Turbidez del agua">💧 Turbidez del agua</option>
+                  <option value="Humedad del suelo">🌱 Humedad del suelo</option>
+                  <option value="Cobertura vegetal">🌲 Cobertura vegetal</option>
+                  <option value="Crecimiento de Clorofila">🍃 Crecimiento de Clorofila</option>
+                  <option value="Estrés hídrico">☀️ Estrés hídrico</option>
+                  <option value="Incendio">🔥 Incendio</option>
+                  <option value="Tala ilegal">🪓 Tala ilegal</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="block font-bold text-[#14231f] mb-1">
+                  Estado / Estatus
+                </label>
+                <select
+                  value={campo3}
+                  onChange={(e) => setCampo3(e.target.value)}
+                  className="w-full rounded-xl border border-gray-300 px-3 py-2 text-xs font-bold text-gray-700 bg-white"
+                >
+                  <option value="Normal">Normal</option>
+                  <option value="Atención">Atención</option>
+                  <option value="Crítico">Crítico</option>
+                </select>
+              </div>
+            </>
+          )}
+
+          <div className="pt-3 flex flex-col-reverse sm:flex-row justify-end gap-2 border-t border-gray-100">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-[#d8e2dc] text-gray-600 font-semibold rounded-xl text-sm hover:bg-gray-100 transition"
+              className="px-4 py-2 rounded-xl bg-gray-200 hover:bg-gray-300 text-gray-800 font-bold transition cursor-pointer"
             >
               Cancelar
             </button>
             <button
               type="submit"
-              className="px-5 py-2 bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold rounded-xl text-sm transition shadow-sm"
+              className="px-4 py-2 rounded-xl bg-[#5cb838] hover:bg-[#4ea22e] text-[#14231f] font-bold transition cursor-pointer"
             >
-              Guardar Registro
+              {botonTexto}
             </button>
           </div>
         </form>

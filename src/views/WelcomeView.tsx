@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   ArrowRight,
   ShieldCheck,
@@ -40,13 +40,26 @@ const PERFILES_DEMO = {
 export function WelcomeView({ onContinueToLogin }: WelcomeViewProps) {
   const [cultivoActivo, setCultivoActivo] = useState<"aguacate" | "fresa">("aguacate");
   const [escaneando, setEscaneando] = useState(false);
+  const timeoutRef = useRef<number | null>(null);
 
   const perfil = PERFILES_DEMO[cultivoActivo];
 
+  useEffect(() => {
+    return () => {
+      if (timeoutRef.current !== null) {
+        window.clearTimeout(timeoutRef.current);
+      }
+    };
+  }, []);
+
   const handleSimularEscaneo = () => {
+    if (timeoutRef.current !== null) {
+      window.clearTimeout(timeoutRef.current);
+    }
     setEscaneando(true);
-    setTimeout(() => {
+    timeoutRef.current = window.setTimeout(() => {
       setEscaneando(false);
+      timeoutRef.current = null;
     }, 650);
   };
 
@@ -79,7 +92,7 @@ export function WelcomeView({ onContinueToLogin }: WelcomeViewProps) {
         />
       </div>
 
-      {/* Barra superior limpia (sin apartados de metodología/tecnología) */}
+      {/* Barra superior */}
       <header className="relative z-20 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pt-5 sm:pt-6 flex items-center justify-between gap-3 flex-wrap">
         <div className="flex items-center gap-3 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#5cb838] to-[#3b8720] text-[#040907] font-black text-sm flex items-center justify-center shadow-lg shadow-[#5cb838]/20 shrink-0 border border-emerald-300/40">
@@ -138,7 +151,7 @@ export function WelcomeView({ onContinueToLogin }: WelcomeViewProps) {
             berries de Michoacán, y entra directo a tu panel de auditoría.
           </p>
 
-          {/* Selector interactivo de cultivo para previsualizar en la tarjeta */}
+          {/* Selector interactivo de cultivo */}
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <button
               type="button"

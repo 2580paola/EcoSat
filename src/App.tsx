@@ -1,11 +1,11 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Sidebar } from "./components/Sidebar";
 import { SuccessModal } from "./components/SuccessModal";
 import { ReportModal } from "./components/ReportModal";
 import { type IconName } from "./components/Icon";
 
 import { DashboardView } from "./views/DashboardView";
-import { MonitorView } from "./views/MonitorView";
+import { MonitorView, type MonitorRow } from "./views/MonitorView";
 import { MapaView } from "./views/MapaView";
 import { ParcelasView, type ParcelaRow } from "./views/ParcelasView";
 import { DenunciasView } from "./views/DenunciasView";
@@ -38,6 +38,30 @@ const STORAGE_KEY_VIEW = "ecosat_active_view";
 const STORAGE_KEY_THEME = "ecosat_theme_mode";
 const STORAGE_KEY_FONT = "ecosat_font_size";
 const STORAGE_KEY_USER = "ecosat_session_user";
+const STORAGE_KEY_MONITOR = "ecosat_monitor_rows_v2";
+const STORAGE_KEY_PARCELAS = "ecosat_parcelas_rows_v1";
+const STORAGE_KEY_DENUNCIAS = "ecosat_denuncias_rows_v1";
+const STORAGE_KEY_WELCOME = "ecosat_show_welcome";
+
+const ESTACIONES_INICIALES: MonitorRow[] = [
+  { id: "EST-010", ubicacion: "Uruapan · Sector Norte", variable: "Humedad del suelo", registro: "En tiempo real", estado: "Normal" },
+  { id: "EST-011", ubicacion: "Zamora · Valle Agrícola", variable: "Turbidez del agua", registro: "Hace 10 min", estado: "Atención" },
+  { id: "EST-012", ubicacion: "Los Reyes · Huerta San José", variable: "Estrés hídrico", registro: "Hace 30 min", estado: "Normal" },
+  { id: "EST-013", ubicacion: "Tlalpujahua · Sector Bosque", variable: "Cobertura vegetal", registro: "Hace 1 h", estado: "Normal" },
+];
+
+const PARCELAS_INICIALES: ParcelaRow[] = [
+  { codigo: "PAR-URU-001", predio: "Huerto Los Pinos", cultivo: "Aguacate", municipio: "Uruapan", superficie: "12.5 ha", actualizacion: "Hoy 09:42", estado: "Validada" },
+  { codigo: "PAR-ZAM-014", predio: "Rancho Santa María", cultivo: "Fresa", municipio: "Zamora", superficie: "4.8 ha", actualizacion: "Ayer 16:10", estado: "En revisión" },
+  { codigo: "PAR-REY-008", predio: "Don Francisco", cultivo: "Aguacate", municipio: "Los Reyes", superficie: "8.2 ha", actualizacion: "12 jun 11:30", estado: "Alerta" },
+  { codigo: "PAR-URU-022", predio: "El Manantial", cultivo: "Aguacate", municipio: "Uruapan", superficie: "15.0 ha", actualizacion: "10 jun 08:25", estado: "En revisión" },
+];
+
+const DENUNCIAS_INICIALES: DenunciaRow[] = [
+  { folio: "DEN-00841", categoria: "Contaminación hídrica", ubicacion: "Uruapan", descripcion: "Hace 22 min", estado: "Nueva" },
+  { folio: "DEN-00840", categoria: "Tala no autorizada", ubicacion: "Zamora", descripcion: "Hace 1 h", estado: "En análisis" },
+  { folio: "DEN-00839", categoria: "Cambio de uso de suelo", ubicacion: "Los Reyes", descripcion: "Hace 3 h", estado: "Asignada" },
+];
 
 const navigation = [
   { id: "dashboard", label: "Panel de control", icon: "grid" as IconName },
@@ -50,6 +74,18 @@ const navigation = [
   { id: "configuracion", label: "Configuración", icon: "settings" as IconName },
 ];
 
+function formatearFechaRegistro(fechaRaw: unknown): string {
+  if (!fechaRaw) return "Hace un momento";
+  const fecha = new Date(String(fechaRaw));
+  if (Number.isNaN(fecha.getTime())) return "Hace un momento";
+  return fecha.toLocaleString("es-MX", {
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
+
 export default function App() {
   const [usuarioSession, setUsuarioSession] = useState<EcoSatSessionUser | null>(() => {
     try {
@@ -60,7 +96,10 @@ export default function App() {
     }
   });
 
-  const [mostrarBienvenida, setMostrarBienvenida] = useState<boolean>(true);
+  const [mostrarBienvenida, setMostrarBienvenida] = useState<boolean>(() => {
+    const saved = localStorage.getItem(STORAGE_KEY_WELCOME);
+    return saved === null ? true : saved === "true";
+  });
 
   const [active, setActive] = useState<string>(() => {
     return localStorage.getItem(STORAGE_KEY_VIEW) || "parcelas";
@@ -79,25 +118,62 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const [monitorRows, setMonitorRows] = useState<any[]>([]);
-  const [parcelaRows, setParcelaRows] = useState<ParcelaRow[]>([
-    { codigo: "PAR-URU-001", predio: "Huerto Los Pinos", cultivo: "Aguacate", municipio: "Uruapan", superficie: "12.5 ha", actualizacion: "Hoy 09:42", estado: "Validada" },
-    { codigo: "PAR-ZAM-014", predio: "Rancho Santa María", cultivo: "Fresa", municipio: "Zamora", superficie: "4.8 ha", actualizacion: "Ayer 16:10", estado: "En revisión" },
-    { codigo: "PAR-REY-008", predio: "Don Francisco", cultivo: "Aguacate", municipio: "Los Reyes", superficie: "8.2 ha", actualizacion: "12 jun 11:30", estado: "Alerta" },
-    { codigo: "PAR-URU-022", predio: "El Manantial", cultivo: "Aguacate", municipio: "Uruapan", superficie: "15.0 ha", actualizacion: "10 jun 08:25", estado: "En revisión" },
-  ]);
+  const [monitorRows, setMonitorRows] = useState<MonitorRow[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_MONITOR);
+      return saved ? (JSON.parse(saved) as MonitorRow[]) : ESTACIONES_INICIALES;
+    } catch {
+      return ESTACIONES_INICIALES;
+    }
+  });
 
-  const [denunciasRows, setDenunciasRows] = useState<DenunciaRow[]>([
-    { folio: "DEN-00841", categoria: "Contaminación hídrica", ubicacion: "Uruapan", descripcion: "Hace 22 min", estado: "Nueva" },
-    { folio: "DEN-00840", categoria: "Tala no autorizada", ubicacion: "Zamora", descripcion: "Hace 1 h", estado: "En análisis" },
-    { folio: "DEN-00839", categoria: "Cambio de uso de suelo", ubicacion: "Los Reyes", descripcion: "Hace 3 h", estado: "Asignada" },
-  ]);
+  const [parcelaRows, setParcelaRows] = useState<ParcelaRow[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_PARCELAS);
+      return saved ? (JSON.parse(saved) as ParcelaRow[]) : PARCELAS_INICIALES;
+    } catch {
+      return PARCELAS_INICIALES;
+    }
+  });
 
-  const [usuariosRows, setUsuariosRows] = useState<UsuarioRow[]>([
+  const [denunciasRows, setDenunciasRows] = useState<DenunciaRow[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY_DENUNCIAS);
+      return saved ? (JSON.parse(saved) as DenunciaRow[]) : DENUNCIAS_INICIALES;
+    } catch {
+      return DENUNCIAS_INICIALES;
+    }
+  });
+
+  const [, setUsuariosRows] = useState<UsuarioRow[]>([
     { usuario: "Carlos Valdés", correo: "c.valdes@ecosat.mich", rol: "Técnico", ultimoAcceso: "Hace 8 min", estado: "Activo" },
     { usuario: "María Soto", correo: "m.soto@ecosat.mich", rol: "Auditora", ultimoAcceso: "Hace 1 h", estado: "Activo" },
     { usuario: "Javier Rivas", correo: "j.rivas@ecosat.mich", rol: "Analista", ultimoAcceso: "Ayer", estado: "Activo" },
   ]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_MONITOR, JSON.stringify(monitorRows));
+    } catch (err) {
+      console.error("Error al guardar monitoreo local:", err);
+    }
+  }, [monitorRows]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_PARCELAS, JSON.stringify(parcelaRows));
+    } catch (err) {
+      console.error("Error al guardar parcelas local:", err);
+    }
+  }, [parcelaRows]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY_DENUNCIAS, JSON.stringify(denunciasRows));
+    } catch (err) {
+      console.error("Error al guardar denuncias local:", err);
+    }
+  }, [denunciasRows]);
 
   const handleSetActive = (tab: string) => {
     setActive(tab);
@@ -120,151 +196,87 @@ export default function App() {
 
   const handleContinuarDesdeBienvenida = () => {
     setMostrarBienvenida(false);
+    localStorage.setItem(STORAGE_KEY_WELCOME, "false");
   };
 
   const handleVerBienvenida = () => {
     setMostrarBienvenida(true);
+    localStorage.setItem(STORAGE_KEY_WELCOME, "true");
   };
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     localStorage.removeItem(STORAGE_KEY_USER);
+    localStorage.setItem(STORAGE_KEY_WELCOME, "true");
     setUsuarioSession(null);
     setMostrarBienvenida(true);
   };
 
-  useEffect(() => {
-    async function fetchAllData() {
-      const { data: monData } = await supabase
-        .from("monitoreo_ambiental")
-        .select("*")
-        .order("created_at", { ascending: false });
+  const fetchAllData = useCallback(async () => {
+    const { data: monData, error: monError } = await supabase
+      .from("monitoreo_ambiental")
+      .select("*")
+      .order("created_at", { ascending: false });
 
-      if (monData) {
-        setMonitorRows(
-          monData
-            .filter((item) => item.codigo && item.codigo.startsWith("EST-"))
-            .map((item) => ({
-              id: item.codigo,
-              ubicacion: item.ubicacion,
-              variable: item.variable,
-              registro: "En tiempo real",
-              estado: item.estado,
-            }))
-        );
-      }
+    if (monError) {
+      console.error("Error consultando monitoreo_ambiental:", monError.message);
+    } else if (Array.isArray(monData) && monData.length > 0) {
+      const mapeados: MonitorRow[] = monData.map((item, idx) => ({
+        id: String(item.codigo || item.id || `EST-${100 + idx}`),
+        ubicacion: String(item.ubicacion || "Michoacán"),
+        variable: String(item.variable || "Parámetro Ambiental"),
+        registro: formatearFechaRegistro(item.created_at),
+        estado: String(item.estado || "Normal"),
+      }));
 
-      const { data: parcData } = await supabase
-        .from("parcelas")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (parcData && parcData.length > 0) {
-        setParcelaRows((prev) => {
-          const existing = new Set(prev.map((p) => p.codigo));
-          const newRows = parcData
-            .filter((p) => {
-              const cod = p.codigo_parcela || p.codigo;
-              const mun = p.municipio;
-              return cod && !existing.has(cod) && mun !== "Activo";
-            })
-            .map((p) => ({
-              codigo: p.codigo_parcela || p.codigo,
-              predio: p.nombre_predio || p.predio || "Predio Sin Nombre",
-              cultivo: p.cultivo === "Fresa" ? "Fresa" : "Aguacate",
-              municipio: p.municipio || "Uruapan",
-              superficie: `${p.superficie_ha || 5.0} ha`,
-              actualizacion: "Hace un momento",
-              estado: p.estado || p.estatus || "En revisión",
-            }));
-          return [...newRows, ...prev];
-        });
-      }
-
-      const { data: denData } = await supabase
-        .from("denuncias_ciudadanas")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (denData && denData.length > 0) {
-        setDenunciasRows((prev) => {
-          const existing = new Set(prev.map((p) => p.folio));
-          const newRows = denData
-            .filter((d) => !existing.has(d.folio))
-            .map((d) => ({
-              folio: d.folio,
-              categoria: d.categoria,
-              ubicacion: d.ubicacion || d.localidad || "Uruapan",
-              descripcion: d.descripcion || "Reporte ingresado",
-              estado: d.estado || d.estatus || "Nueva",
-            }));
-          return [...newRows, ...prev];
-        });
-      }
-
-      const { data: usrData } = await supabase
-        .from("usuarios_sistema")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (usrData && usrData.length > 0) {
-        setUsuariosRows((prev) => {
-          const existing = new Set(prev.map((p) => p.correo));
-          const newRows = usrData
-            .filter((u) => !existing.has(u.correo))
-            .map((u) => ({
-              usuario: u.usuario,
-              correo: u.correo,
-              rol: u.rol,
-              ultimoAcceso: "Hace un momento",
-              estado: u.estado,
-            }));
-          return [...newRows, ...prev];
-        });
-      }
+      setMonitorRows((prev) => {
+        const idsBd = new Set(mapeados.map((m) => m.id));
+        const localesSinSincronizar = prev.filter((r) => !idsBd.has(r.id));
+        return [...mapeados, ...localesSinSincronizar];
+      });
     }
 
+    const { data: parcData, error: parcError } = await supabase
+      .from("parcelas")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (parcError) {
+      console.error("Error consultando parcelas:", parcError.message);
+    } else if (Array.isArray(parcData) && parcData.length > 0) {
+      setParcelaRows((prev) => {
+        const mappedParc: ParcelaRow[] = parcData
+          .filter((p) => {
+            const cod = p.codigo_parcela || p.codigo;
+            return Boolean(cod) && p.municipio !== "Activo";
+          })
+          .map((p) => ({
+            codigo: String(p.codigo_parcela || p.codigo),
+            predio: String(p.nombre_predio || p.predio || "Predio Sin Nombre"),
+            cultivo: p.cultivo === "Fresa" ? "Fresa" : "Aguacate",
+            municipio: String(p.municipio || "Uruapan"),
+            superficie: `${p.superficie_ha ?? 5.0} ha`,
+            actualizacion: formatearFechaRegistro(p.created_at),
+            estado: String(p.estado || p.estatus || "En revisión"),
+          }));
+
+        const codigosBd = new Set(mappedParc.map((p) => p.codigo));
+        const localesSinSincronizar = prev.filter((p) => !codigosBd.has(p.codigo));
+        return [...mappedParc, ...localesSinSincronizar];
+      });
+    }
+  }, []);
+
+  useEffect(() => {
     if (usuarioSession) {
       fetchAllData();
     }
-  }, [usuarioSession]);
+  }, [usuarioSession, fetchAllData]);
 
-  useEffect(() => {
-    if (!usuarioSession) return;
-
-    setUsuariosRows((prev) => {
-      const idx = prev.findIndex(
-        (u) => u.correo.toLowerCase() === usuarioSession.email.toLowerCase()
-      );
-      if (idx !== -1) {
-        const copia = [...prev];
-        copia[idx] = {
-          ...copia[idx],
-          usuario: usuarioSession.nombre,
-          ultimoAcceso: "Ahora",
-          estado: "Activo",
-        };
-        return copia;
-      }
-      return [
-        {
-          usuario: usuarioSession.nombre,
-          correo: usuarioSession.email,
-          rol: "Técnico",
-          ultimoAcceso: "Ahora",
-          estado: "Activo",
-        },
-        ...prev,
-      ];
-    });
-  }, [usuarioSession]);
-
-  // Prioridad 1: Si se pidió ver la portada/welcome, mostrar WelcomeView directo
   if (mostrarBienvenida) {
     return <WelcomeView onContinueToLogin={handleContinuarDesdeBienvenida} />;
   }
 
-  // Prioridad 2: Si no hay sesión activa, mostrar LoginView
   if (!usuarioSession) {
     return (
       <LoginView
@@ -294,7 +306,6 @@ export default function App() {
           : "bg-[#f4f7f5] text-[#1e2925]"
       }`}
     >
-      {/* Barra móvil superior para abrir el menú lateral */}
       <header
         className={`lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 border-b backdrop-blur-md ${
           isDarkMode
@@ -334,7 +345,6 @@ export default function App() {
         </button>
       </header>
 
-      {/* Fondo oscuro en móvil al desplegar Sidebar */}
       {isMobileMenuOpen && (
         <div
           onClick={() => setIsMobileMenuOpen(false)}
@@ -342,7 +352,6 @@ export default function App() {
         />
       )}
 
-      {/* Contenedor del Sidebar */}
       <div
         className={`fixed inset-y-0 left-0 z-40 transform transition-transform duration-200 ease-in-out lg:static lg:translate-x-0 ${
           isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
@@ -492,19 +501,32 @@ export default function App() {
         onClose={() => setIsModalOpen(false)}
         type={active}
         onSubmit={async (formData) => {
+          const horaActual = formatearFechaRegistro(new Date().toISOString());
+
           if (active === "parcelas") {
             const [predio, cultivo, municipio, estadoSeleccionado] = formData;
-
             const randomNum = Math.floor(100 + Math.random() * 900);
-            const prefijo = municipio
+            const prefijo = municipio?.trim()
               ? municipio.trim().substring(0, 3).toUpperCase()
               : "URU";
             const codigoParcela = `PAR-${prefijo}-${randomNum}`;
 
-            const predioVal = predio ? predio.trim() : "Huerto San Francisco";
+            const predioVal = predio?.trim() || "Huerto San Francisco";
             const cultivoVal = cultivo === "Fresa" ? "Fresa" : "Aguacate";
-            const municipioVal = municipio ? municipio.trim() : "Uruapan";
-            const estadoVal = estadoSeleccionado || "En revisión";
+            const municipioVal = municipio?.trim() || "Uruapan";
+            const estadoVal = estadoSeleccionado?.trim() || "En revisión";
+
+            const nuevaParcela: ParcelaRow = {
+              codigo: codigoParcela,
+              predio: predioVal,
+              cultivo: cultivoVal,
+              municipio: municipioVal,
+              superficie: "6.5 ha",
+              actualizacion: horaActual,
+              estado: estadoVal,
+            };
+
+            setParcelaRows((prev) => [nuevaParcela, ...prev]);
 
             const { data, error } = await supabase
               .from("parcelas")
@@ -518,26 +540,31 @@ export default function App() {
                   estado: estadoVal,
                 },
               ])
-              .select();
+              .select()
+              .single();
 
-            if (!error && data && data.length > 0) {
-              const nuevaParcela: ParcelaRow = {
-                codigo: data[0].codigo_parcela || codigoParcela,
-                predio: data[0].nombre_predio || predioVal,
-                cultivo: data[0].cultivo || cultivoVal,
-                municipio: data[0].municipio || municipioVal,
-                superficie: `${data[0].superficie_ha || 6.5} ha`,
-                actualizacion: "Hace un momento",
-                estado: data[0].estado || estadoVal,
-              };
-
-              setParcelaRows((prev) => [nuevaParcela, ...prev]);
-              setToastMessage("La parcela se ha registrado correctamente.");
+            if (error) {
+              console.error("Error al guardar parcela:", error.message);
+              setToastMessage(`Guardado en pantalla: ${error.message}`);
             } else {
-              console.error("Error Supabase Parcelas:", error);
-              setToastMessage(
-                `Error al guardar la parcela: ${error?.message || "Verifica Supabase"}`
-              );
+              if (data) {
+                setParcelaRows((prev) =>
+                  prev.map((p) =>
+                    p.codigo === codigoParcela
+                      ? {
+                          ...p,
+                          codigo: String(data.codigo_parcela || codigoParcela),
+                          predio: String(data.nombre_predio || predioVal),
+                          cultivo: data.cultivo === "Fresa" ? "Fresa" : "Aguacate",
+                          municipio: String(data.municipio || municipioVal),
+                          superficie: `${data.superficie_ha ?? 6.5} ha`,
+                          estado: String(data.estado || estadoVal),
+                        }
+                      : p
+                  )
+                );
+              }
+              setToastMessage("La parcela se ha registrado correctamente.");
             }
             setIsModalOpen(false);
             return;
@@ -545,52 +572,24 @@ export default function App() {
 
           const [campo1, campo2, campo3] = formData;
 
-          if (active === "denuncias") {
-            const randomNum = Math.floor(100 + Math.random() * 900);
-            const nuevoFolio = `DEN-00${randomNum}`;
-            const cat = campo1 || "Tala ilegal";
-            const loc = campo2 || "Uruapan";
-            const est = campo3 || "Nueva";
-
-            const { data, error } = await supabase
-              .from("denuncias_ciudadanas")
-              .insert([
-                {
-                  folio: nuevoFolio,
-                  categoria: cat,
-                  ubicacion: loc,
-                  descripcion: "Reporte ingresado en plataforma",
-                  estado: est,
-                },
-              ])
-              .select();
-
-            if (!error && data) {
-              setDenunciasRows((prev) => [
-                {
-                  folio: nuevoFolio,
-                  categoria: cat,
-                  ubicacion: loc,
-                  descripcion: "Hace un momento",
-                  estado: est,
-                },
-                ...prev,
-              ]);
-              setToastMessage("La denuncia se ha guardado en 'denuncias_ciudadanas'.");
-            } else {
-              setToastMessage("Error al guardar la denuncia en Supabase.");
-            }
-            return;
-          }
-
           if (active === "usuarios") {
             const randomNum = Math.floor(100 + Math.random() * 900);
             const cod = `USR-${randomNum}`;
-            const nom = campo1 || "Nuevo Usuario";
-            const email = campo2 || "usuario@ecosat.mich";
-            const rolVal = campo3 || "Técnico";
+            const nom = campo1?.trim() || "Nuevo Usuario";
+            const email = campo2?.trim() || "usuario@ecosat.mich";
+            const rolVal = campo3?.trim() || "Técnico";
 
-            const { data, error } = await supabase
+            const nuevoUsuario: UsuarioRow = {
+              usuario: nom,
+              correo: email,
+              rol: rolVal,
+              ultimoAcceso: horaActual,
+              estado: "Activo",
+            };
+
+            setUsuariosRows((prev) => [nuevoUsuario, ...prev]);
+
+            const { error } = await supabase
               .from("usuarios_sistema")
               .insert([
                 {
@@ -601,56 +600,113 @@ export default function App() {
                   estado: "Activo",
                 },
               ])
-              .select();
+              .select()
+              .single();
 
-            if (!error && data) {
-              setUsuariosRows((prev) => [
-                {
-                  usuario: nom,
-                  correo: email,
-                  rol: rolVal,
-                  ultimoAcceso: "Hace un momento",
-                  estado: "Activo",
-                },
-                ...prev,
-              ]);
-              setToastMessage("El usuario se ha guardado en 'usuarios_sistema'.");
+            if (error) {
+              console.error("Error al guardar usuario:", error.message);
+              setToastMessage(`Guardado en pantalla: ${error.message}`);
             } else {
-              setToastMessage("Error al registrar usuario en Supabase.");
+              setToastMessage("El usuario se ha registrado correctamente.");
             }
+            setIsModalOpen(false);
             return;
           }
 
-          const num = Math.floor(10 + Math.random() * 90);
-          const codigoEstacion = `EST-0${num}`;
+          if (active === "denuncias") {
+            const randomNum = Math.floor(100 + Math.random() * 900);
+            const nuevoFolio = `DEN-00${randomNum}`;
+            const cat = campo1?.trim() || "Tala ilegal";
+            const loc = campo2?.trim() || "Uruapan";
+            const est = campo3?.trim() || "Nueva";
+
+            setDenunciasRows((prev) => [
+              {
+                folio: nuevoFolio,
+                categoria: cat,
+                ubicacion: loc,
+                descripcion: horaActual,
+                estado: est,
+              },
+              ...prev,
+            ]);
+
+            const { error } = await supabase
+              .from("denuncias_ciudadanas")
+              .insert([
+                {
+                  folio: nuevoFolio,
+                  categoria: cat,
+                  ubicacion: loc,
+                  descripcion: "Reporte ingresado en plataforma",
+                  estado: est,
+                },
+              ])
+              .select()
+              .single();
+
+            if (error) {
+              console.error("Error al guardar denuncia:", error.message);
+              setToastMessage(`Guardado en pantalla: ${error.message}`);
+            } else {
+              setToastMessage("La denuncia se ha guardado correctamente.");
+            }
+            setIsModalOpen(false);
+            return;
+          }
+
+          // MONITOREO AMBIENTAL
+          const codigoEstacion = `EST-${String(Date.now()).slice(-4)}-${Math.floor(10 + Math.random() * 89)}`;
+          const ubicacionVal = campo1?.trim() || "Tlalpujahua Mich";
+          const variableVal = campo2?.trim() || "Turbidez del agua";
+          const estadoVal = campo3?.trim() || "Normal";
+
+          const nuevoPunto: MonitorRow = {
+            id: codigoEstacion,
+            ubicacion: ubicacionVal,
+            variable: variableVal,
+            registro: horaActual,
+            estado: estadoVal,
+          };
+
+          setMonitorRows((prev) => [nuevoPunto, ...prev]);
 
           const { data, error } = await supabase
             .from("monitoreo_ambiental")
             .insert([
               {
                 codigo: codigoEstacion,
-                ubicacion: campo1,
-                variable: campo2,
-                estado: campo3,
+                ubicacion: ubicacionVal,
+                variable: variableVal,
+                estado: estadoVal,
               },
             ])
-            .select();
+            .select()
+            .single();
 
-          if (!error && data && data.length > 0) {
-            setMonitorRows((prev) => [
-              {
-                id: data[0].codigo,
-                ubicacion: data[0].ubicacion,
-                variable: data[0].variable,
-                registro: "Hace un momento",
-                estado: data[0].estado,
-              },
-              ...prev,
-            ]);
-            setToastMessage("La estación de monitoreo se ha guardado correctamente.");
+          if (error) {
+            console.error("Error al guardar monitoreo:", error.message);
+            setToastMessage(`Guardado en pantalla: ${error.message}`);
           } else {
-            setToastMessage("Ocurrió un problema al guardar en monitoreo_ambiental.");
+            if (data) {
+              setMonitorRows((prev) =>
+                prev.map((row) =>
+                  row.id === codigoEstacion
+                    ? {
+                        ...row,
+                        id: String(data.codigo || codigoEstacion),
+                        ubicacion: String(data.ubicacion || ubicacionVal),
+                        variable: String(data.variable || variableVal),
+                        registro: formatearFechaRegistro(data.created_at),
+                        estado: String(data.estado || estadoVal),
+                      }
+                    : row
+                )
+              );
+            }
+            setToastMessage("El punto de monitoreo se ha registrado correctamente.");
           }
+          setIsModalOpen(false);
         }}
       />
     </div>
