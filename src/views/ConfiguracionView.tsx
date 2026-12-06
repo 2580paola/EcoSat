@@ -23,10 +23,15 @@ const STORAGE_HISTORIAL_SESIONES = "ecosat_config_sesiones_v3";
 const CORREO_ADMIN_DESTINO = "anaperdomoavila19@gmail.com";
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL?.trim() || "";
 
-// Configura tus credenciales de EmailJS (o variables VITE_EMAILJS_* en Vercel)
-const EMAILJS_SERVICE_ID = import.meta.env.VITE_EMAILJS_SERVICE_ID?.trim() || "TU_SERVICE_ID";
-const EMAILJS_TEMPLATE_ID = import.meta.env.VITE_EMAILJS_TEMPLATE_ID?.trim() || "TU_TEMPLATE_ID";
-const EMAILJS_PUBLIC_KEY = import.meta.env.VITE_EMAILJS_PUBLIC_KEY?.trim() || "TU_PUBLIC_KEY";
+// Lee y limpia las variables de entorno de Vite configuradas en Vercel
+const leerEnvLimpio = (valor: string | undefined): string => {
+  if (!valor) return "";
+  return valor.trim().replace(/^["']|["']$/g, "");
+};
+
+const EMAILJS_SERVICE_ID = leerEnvLimpio(import.meta.env.VITE_EMAILJS_SERVICE_ID);
+const EMAILJS_TEMPLATE_ID = leerEnvLimpio(import.meta.env.VITE_EMAILJS_TEMPLATE_ID);
+const EMAILJS_PUBLIC_KEY = leerEnvLimpio(import.meta.env.VITE_EMAILJS_PUBLIC_KEY);
 
 const RESPUESTAS_RAPIDAS: { etiqueta: string; respuesta: string }[] = [
   {
@@ -230,19 +235,21 @@ export function ConfiguracionView() {
 
   // Envío real por EmailJS a anaperdomoavila19@gmail.com
   const enviarNotificacionGmail = async (resumenAlertas: string) => {
-    const tieneCredencialesEmailJS =
-      EMAILJS_SERVICE_ID !== "TU_SERVICE_ID" &&
-      EMAILJS_TEMPLATE_ID !== "TU_TEMPLATE_ID" &&
-      EMAILJS_PUBLIC_KEY !== "TU_PUBLIC_KEY" &&
-      Boolean(EMAILJS_SERVICE_ID) &&
-      Boolean(EMAILJS_TEMPLATE_ID) &&
-      Boolean(EMAILJS_PUBLIC_KEY);
+    const faltantes: string[] = [];
+    if (!EMAILJS_SERVICE_ID || EMAILJS_SERVICE_ID === "TU_SERVICE_ID") {
+      faltantes.push("VITE_EMAILJS_SERVICE_ID");
+    }
+    if (!EMAILJS_TEMPLATE_ID || EMAILJS_TEMPLATE_ID === "TU_TEMPLATE_ID") {
+      faltantes.push("VITE_EMAILJS_TEMPLATE_ID");
+    }
+    if (!EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY === "TU_PUBLIC_KEY") {
+      faltantes.push("VITE_EMAILJS_PUBLIC_KEY");
+    }
 
-    if (!tieneCredencialesEmailJS) {
+    if (faltantes.length > 0) {
       return {
         ok: false,
-        detalle:
-          "Falta configurar Service ID, Template ID o Public Key de EmailJS en ConfiguracionView.tsx.",
+        detalle: `Variables faltantes o vacías en el build: ${faltantes.join(", ")}. Verifica en Vercel y haz Redeploy.`,
       };
     }
 
@@ -254,6 +261,7 @@ export function ConfiguracionView() {
         EMAILJS_TEMPLATE_ID,
         {
           to_email: CORREO_ADMIN_DESTINO,
+          email: CORREO_ADMIN_DESTINO,
           subject: "EcoSat — Confirmación de Alertas y Notificaciones",
           resumenAlertas,
           message: resumenAlertas,
@@ -264,10 +272,19 @@ export function ConfiguracionView() {
       );
 
       return { ok: true };
-    } catch {
+    } catch (err: unknown) {
+      const detalleError =
+        typeof err === "object" && err !== null && "text" in err
+          ? String((err as { text?: unknown }).text || "")
+          : err instanceof Error
+          ? err.message
+          : "";
+
       return {
         ok: false,
-        detalle: "No se pudo enviar el correo a través de EmailJS.",
+        detalle: detalleError
+          ? `EmailJS respondió: ${detalleError}`
+          : "No se pudo enviar el correo a través de EmailJS (revisa el Template ID en tu panel de EmailJS).",
       };
     } finally {
       setEnviandoCorreo(false);
