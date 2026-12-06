@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
 
 interface MensajeAsistente {
   id: string;
@@ -21,17 +20,13 @@ interface SesionGuardada {
 const STORAGE_CHAT_ACTIVO = "ecosat_config_chat_activo_v3";
 const STORAGE_HISTORIAL_SESIONES = "ecosat_config_sesiones_v3";
 const CORREO_ADMIN_DESTINO = "anaperdomoavila19@gmail.com";
-const BACKEND_URL = import.meta.env.VITE_BACKEND_URL?.trim() || "";
 
-// Lee y limpia las variables de entorno de Vite configuradas en Vercel
 const leerEnvLimpio = (valor: string | undefined): string => {
   if (!valor) return "";
   return valor.trim().replace(/^["']|["']$/g, "");
 };
 
-const EMAILJS_SERVICE_ID = leerEnvLimpio(import.meta.env.VITE_EMAILJS_SERVICE_ID);
-const EMAILJS_TEMPLATE_ID = leerEnvLimpio(import.meta.env.VITE_EMAILJS_TEMPLATE_ID);
-const EMAILJS_PUBLIC_KEY = leerEnvLimpio(import.meta.env.VITE_EMAILJS_PUBLIC_KEY);
+const BACKEND_URL = leerEnvLimpio(import.meta.env.VITE_BACKEND_URL).replace(/\/+$/, "");
 
 const RESPUESTAS_RAPIDAS: { etiqueta: string; respuesta: string }[] = [
   {
@@ -233,58 +228,55 @@ export function ConfiguracionView() {
     }
   }, [mensajes, escribiendoAsistente]);
 
-  // Envío real por EmailJS a anaperdomoavila19@gmail.com
-  const enviarNotificacionGmail = async (resumenAlertas: string) => {
-    const faltantes: string[] = [];
-    if (!EMAILJS_SERVICE_ID || EMAILJS_SERVICE_ID === "TU_SERVICE_ID") {
-      faltantes.push("VITE_EMAILJS_SERVICE_ID");
-    }
-    if (!EMAILJS_TEMPLATE_ID || EMAILJS_TEMPLATE_ID === "TU_TEMPLATE_ID") {
-      faltantes.push("VITE_EMAILJS_TEMPLATE_ID");
-    }
-    if (!EMAILJS_PUBLIC_KEY || EMAILJS_PUBLIC_KEY === "TU_PUBLIC_KEY") {
-      faltantes.push("VITE_EMAILJS_PUBLIC_KEY");
-    }
-
-    if (faltantes.length > 0) {
+  // Envío por Resend a través del backend de EcoSat
+  const enviarNotificacionResend = async (resumenAlertas: string) => {
+    if (!BACKEND_URL) {
       return {
         ok: false,
-        detalle: `Variables faltantes o vacías en el build: ${faltantes.join(", ")}. Verifica en Vercel y haz Redeploy.`,
+        detalle:
+          "Falta configurar VITE_BACKEND_URL en Vercel para enviar correos mediante Resend.",
       };
     }
 
     try {
       setEnviandoCorreo(true);
 
-      await emailjs.send(
-        EMAILJS_SERVICE_ID,
-        EMAILJS_TEMPLATE_ID,
-        {
-          to_email: CORREO_ADMIN_DESTINO,
-          email: CORREO_ADMIN_DESTINO,
+      const respuesta = await fetch(`${BACKEND_URL}/api/notificar-alertas`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          to: CORREO_ADMIN_DESTINO,
           subject: "EcoSat — Confirmación de Alertas y Notificaciones",
           resumenAlertas,
-          message: resumenAlertas,
-        },
-        {
-          publicKey: EMAILJS_PUBLIC_KEY,
-        }
-      );
+          preferencias: {
+            canalAlerta,
+            notifCriticas,
+            notifHidricas,
+            notifResumenDiario,
+          },
+        }),
+      });
+
+      const data = await respuesta.json().catch(() => ({}));
+
+      if (!respuesta.ok || data.ok === false || data.error) {
+        return {
+          ok: false,
+          detalle:
+            data.error ||
+            data.message ||
+            `El servidor respondió con código ${respuesta.status} al enviar por Resend.`,
+        };
+      }
 
       return { ok: true };
     } catch (err: unknown) {
-      const detalleError =
-        typeof err === "object" && err !== null && "text" in err
-          ? String((err as { text?: unknown }).text || "")
-          : err instanceof Error
-          ? err.message
-          : "";
-
       return {
         ok: false,
-        detalle: detalleError
-          ? `EmailJS respondió: ${detalleError}`
-          : "No se pudo enviar el correo a través de EmailJS (revisa el Template ID en tu panel de EmailJS).",
+        detalle:
+          err instanceof Error
+            ? `Error de conexión con el servidor de Resend: ${err.message}`
+            : "No se pudo conectar con el servicio de Resend.",
       };
     } finally {
       setEnviandoCorreo(false);
@@ -305,7 +297,7 @@ export function ConfiguracionView() {
     `.trim();
 
     if (canalAlerta === "Panel y Correo") {
-      const resultadoEnvio = await enviarNotificacionGmail(resumen);
+      const resultadoEnvio = await enviarNotificacionResend(resumen);
 
       if (!resultadoEnvio.ok) {
         setMensajeModal(
@@ -316,7 +308,7 @@ export function ConfiguracionView() {
       }
 
       setMensajeModal(
-        `Preferencias guardadas y registradas a las ${fechaHora}; notificación enviada al correo ${CORREO_ADMIN_DESTINO}.`
+        `Preferencias guardadas y registradas a las ${fechaHora}; notificación enviada por Resend a ${CORREO_ADMIN_DESTINO}.`
       );
       setModalNotifAbierto(true);
       return;
