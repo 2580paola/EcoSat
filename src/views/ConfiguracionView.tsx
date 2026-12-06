@@ -21,13 +21,6 @@ const STORAGE_CHAT_ACTIVO = "ecosat_config_chat_activo_v3";
 const STORAGE_HISTORIAL_SESIONES = "ecosat_config_sesiones_v3";
 const CORREO_ADMIN_DESTINO = "anaperdomoavila19@gmail.com";
 
-const leerEnvLimpio = (valor: string | undefined): string => {
-  if (!valor) return "";
-  return valor.trim().replace(/^["']|["']$/g, "");
-};
-
-const BACKEND_URL = leerEnvLimpio(import.meta.env.VITE_BACKEND_URL).replace(/\/+$/, "");
-
 const RESPUESTAS_RAPIDAS: { etiqueta: string; respuesta: string }[] = [
   {
     etiqueta: "Riesgo NDVI / Cambio de suelo",
@@ -228,32 +221,18 @@ export function ConfiguracionView() {
     }
   }, [mensajes, escribiendoAsistente]);
 
-  // Envío por Resend a través del backend de EcoSat
+  // Envío directo a la Serverless Function de Vercel con Resend
   const enviarNotificacionResend = async (resumenAlertas: string) => {
-    if (!BACKEND_URL) {
-      return {
-        ok: false,
-        detalle:
-          "Falta configurar VITE_BACKEND_URL en Vercel para enviar correos mediante Resend.",
-      };
-    }
-
     try {
       setEnviandoCorreo(true);
 
-      const respuesta = await fetch(`${BACKEND_URL}/api/notificar-alertas`, {
+      const respuesta = await fetch("/api/notificar-alertas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           to: CORREO_ADMIN_DESTINO,
           subject: "EcoSat — Confirmación de Alertas y Notificaciones",
           resumenAlertas,
-          preferencias: {
-            canalAlerta,
-            notifCriticas,
-            notifHidricas,
-            notifResumenDiario,
-          },
         }),
       });
 
@@ -264,8 +243,7 @@ export function ConfiguracionView() {
           ok: false,
           detalle:
             data.error ||
-            data.message ||
-            `El servidor respondió con código ${respuesta.status} al enviar por Resend.`,
+            `Error ${respuesta.status}: No se pudo procesar la solicitud en Resend.`,
         };
       }
 
@@ -275,8 +253,8 @@ export function ConfiguracionView() {
         ok: false,
         detalle:
           err instanceof Error
-            ? `Error de conexión con el servidor de Resend: ${err.message}`
-            : "No se pudo conectar con el servicio de Resend.",
+            ? `Detalle de red: ${err.message}`
+            : "No se pudo comunicar con /api/notificar-alertas.",
       };
     } finally {
       setEnviandoCorreo(false);
@@ -308,7 +286,7 @@ export function ConfiguracionView() {
       }
 
       setMensajeModal(
-        `Preferencias guardadas y registradas a las ${fechaHora}; notificación enviada por Resend a ${CORREO_ADMIN_DESTINO}.`
+        `Preferencias guardadas y registradas a las ${fechaHora}; notificación enviada por Resend al correo ${CORREO_ADMIN_DESTINO}.`
       );
       setModalNotifAbierto(true);
       return;
@@ -585,42 +563,6 @@ export function ConfiguracionView() {
     setEscribiendoAsistente(true);
 
     try {
-      if (BACKEND_URL) {
-        const respuestaBackend = await fetch(`${BACKEND_URL}/api/asistente-agricola`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            pregunta: textoLimpio,
-            imagenBase64: fotoCopia?.url,
-            mimeType: fotoCopia?.url?.split(";")[0]?.replace("data:", "") || "image/jpeg",
-          }),
-        });
-
-        const data = await respuestaBackend.json().catch(() => ({}));
-
-        if (respuestaBackend.ok && data.success && data.respuesta) {
-          const msgBot: MensajeAsistente = {
-            id: `b-${Date.now() + 1}`,
-            autor: "asistente",
-            texto: data.respuesta,
-            hora: obtenerHoraActual(),
-            etiquetaTema: "Asistente Agrícola",
-          };
-          setMensajes((prev) => [...prev, msgBot]);
-          return;
-        }
-      }
-
-      const resultadoLocal = generarRespuestaAgricola(textoUsuario, tieneFoto, fotoCopia?.nombre);
-      const msgBot: MensajeAsistente = {
-        id: `b-${Date.now() + 1}`,
-        autor: "asistente",
-        texto: resultadoLocal.texto,
-        hora: obtenerHoraActual(),
-        etiquetaTema: resultadoLocal.tema,
-      };
-      setMensajes((prev) => [...prev, msgBot]);
-    } catch {
       const resultadoLocal = generarRespuestaAgricola(textoUsuario, tieneFoto, fotoCopia?.nombre);
       const msgBot: MensajeAsistente = {
         id: `b-${Date.now() + 1}`,
