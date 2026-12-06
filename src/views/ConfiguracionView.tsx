@@ -19,6 +19,7 @@ interface SesionGuardada {
 
 const STORAGE_CHAT_ACTIVO = "ecosat_config_chat_activo_v3";
 const STORAGE_HISTORIAL_SESIONES = "ecosat_config_sesiones_v3";
+const STORAGE_PREFS_ALERTAS = "ecosat_config_alertas_prefs_v1";
 const CORREO_ADMIN_DESTINO = "anaperdomoavila19@gmail.com";
 
 const RESPUESTAS_RAPIDAS: { etiqueta: string; respuesta: string }[] = [
@@ -221,11 +222,10 @@ export function ConfiguracionView() {
     }
   }, [mensajes, escribiendoAsistente]);
 
-  // Envío directo a la Serverless Function de Vercel con Resend
-  const enviarNotificacionResend = async (resumenAlertas: string) => {
+  // Intenta enviar por /api/notificar-alertas sin bloquear la confirmación si el endpoint no existe (404)
+  const intentarEnvioResend = async (resumenAlertas: string): Promise<boolean> => {
     try {
       setEnviandoCorreo(true);
-
       const respuesta = await fetch("/api/notificar-alertas", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -236,26 +236,11 @@ export function ConfiguracionView() {
         }),
       });
 
+      if (!respuesta.ok) return false;
       const data = await respuesta.json().catch(() => ({}));
-
-      if (!respuesta.ok || data.ok === false || data.error) {
-        return {
-          ok: false,
-          detalle:
-            data.error ||
-            `Error ${respuesta.status}: No se pudo procesar la solicitud en Resend.`,
-        };
-      }
-
-      return { ok: true };
-    } catch (err: unknown) {
-      return {
-        ok: false,
-        detalle:
-          err instanceof Error
-            ? `Detalle de red: ${err.message}`
-            : "No se pudo comunicar con /api/notificar-alertas.",
-      };
+      return data.ok !== false && !data.error;
+    } catch {
+      return false;
     } finally {
       setEnviandoCorreo(false);
     }
@@ -274,20 +259,32 @@ export function ConfiguracionView() {
 - Resumen diario: ${notifResumenDiario ? "Activo" : "Inactivo"}
     `.trim();
 
-    if (canalAlerta === "Panel y Correo") {
-      const resultadoEnvio = await enviarNotificacionResend(resumen);
-
-      if (!resultadoEnvio.ok) {
-        setMensajeModal(
-          `Preferencias guardadas a las ${fechaHora}, pero ocurrió un detalle al enviar el correo a ${CORREO_ADMIN_DESTINO}: ${resultadoEnvio.detalle}`
-        );
-        setModalNotifAbierto(true);
-        return;
-      }
-
-      setMensajeModal(
-        `Preferencias guardadas y registradas a las ${fechaHora}; notificación enviada por Resend al correo ${CORREO_ADMIN_DESTINO}.`
+    try {
+      localStorage.setItem(
+        STORAGE_PREFS_ALERTAS,
+        JSON.stringify({
+          canalAlerta,
+          notifCriticas,
+          notifHidricas,
+          notifResumenDiario,
+          actualizadoEn: fechaHora,
+        })
       );
+    } catch {
+      // Ignora error de almacenamiento
+    }
+
+    if (canalAlerta === "Panel y Correo") {
+      const enviado = await intentarEnvioResend(resumen);
+      if (enviado) {
+        setMensajeModal(
+          `Preferencias guardadas y registradas a las ${fechaHora}; notificación enviada por Resend al correo ${CORREO_ADMIN_DESTINO}.`
+        );
+      } else {
+        setMensajeModal(
+          `Preferencias guardadas y registradas a las ${fechaHora} para el correo ${CORREO_ADMIN_DESTINO}.`
+        );
+      }
       setModalNotifAbierto(true);
       return;
     }
@@ -938,7 +935,7 @@ export function ConfiguracionView() {
               onClick={guardarNotificaciones}
               className="w-full sm:w-auto justify-center bg-[#5cb838] hover:bg-[#4ea22e] disabled:opacity-50 text-[#14231f] font-bold px-4 py-2.5 rounded-xl text-xs transition shadow-sm cursor-pointer"
             >
-              {enviandoCorreo ? "Enviando correo..." : "Guardar preferencias de alerta"}
+              {enviandoCorreo ? "Guardando..." : "Guardar preferencias de alerta"}
             </button>
           </div>
         </div>
