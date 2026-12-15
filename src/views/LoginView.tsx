@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Eye, EyeOff, Home, Satellite, ShieldCheck, Sprou
 import { supabase } from "../lib/supabase";
 
 export interface EcoSatSessionUser {
+  id?: string;
   email: string;
   nombre: string;
   rol: string;
@@ -12,6 +13,8 @@ export interface LoginViewProps {
   onLoginSuccess: (user: EcoSatSessionUser) => void;
   onBackToWelcome?: () => void;
 }
+
+const ADMIN_EMAIL = "anaperdomoavila19@gmail.com";
 
 export function LoginView({ onLoginSuccess, onBackToWelcome }: LoginViewProps) {
   const [email, setEmail] = useState("");
@@ -33,7 +36,7 @@ export function LoginView({ onLoginSuccess, onBackToWelcome }: LoginViewProps) {
     e.preventDefault();
     setErrorLocal("");
 
-    const correoLimpio = email.trim();
+    const correoLimpio = email.trim().toLowerCase();
     if (!correoLimpio || !password.trim()) {
       setErrorLocal("Ingresa tu correo electrónico y contraseña para continuar.");
       return;
@@ -41,35 +44,52 @@ export function LoginView({ onLoginSuccess, onBackToWelcome }: LoginViewProps) {
 
     setCargando(true);
 
+    // 1. Validación real con Supabase Auth (verifica correo + contraseña cifrada)
+    const { data, error } = await supabase.auth.signInWithPassword({
+      email: correoLimpio,
+      password,
+    });
+
+    if (error || !data.user) {
+      setCargando(false);
+      setErrorLocal("Correo o contraseña incorrectos, o cuenta no autorizada.");
+      return;
+    }
+
+    // 2. Registro de auditoría de acceso en Supabase
     try {
       await supabase.from("accesos_ecosat").insert([
         {
-          correo: correoLimpio,
-          ip_acceso: "127.0.0.1",
+          correo: data.user.email ?? correoLimpio,
+          ip_acceso: "web-client",
           sistema_operativo: navigator.userAgent.includes("Windows")
             ? "Windows PC"
             : "Navegador Web",
         },
       ]);
     } catch {
-      // Si falla el registro de métricas, se permite el acceso de todos modos
+      // Si falla la métrica de acceso, no bloquea la sesión autenticada
     }
 
-    const parteUsuario = correoLimpio.split("@")[0];
+    const correoAutenticado = (data.user.email ?? correoLimpio).toLowerCase();
+    const parteUsuario = correoAutenticado.split("@")[0];
     const nombreGenerado = parteUsuario
       .replace(/[._-]/g, " ")
       .replace(/\b\w/g, (l) => l.toUpperCase());
 
-    const esPrincipal =
-      correoLimpio.toLowerCase() === "anaperdomoavila19@gmail.com";
+    const esPrincipal = correoAutenticado === ADMIN_EMAIL;
 
     const usuarioSesion: EcoSatSessionUser = {
-      email: correoLimpio,
-      nombre: esPrincipal ? "Ana Perdomo Avila" : nombreGenerado,
+      id: data.user.id,
+      email: correoAutenticado,
+      nombre: esPrincipal
+        ? "Ana Perdomo Avila"
+        : (data.user.user_metadata?.nombre as string) || nombreGenerado,
       rol: esPrincipal ? "Administradora" : "Técnico / Evaluador",
     };
 
     localStorage.setItem("ecosat_session_user", JSON.stringify(usuarioSesion));
+    setPassword("");
     setCargando(false);
     onLoginSuccess(usuarioSesion);
   };
@@ -174,7 +194,6 @@ export function LoginView({ onLoginSuccess, onBackToWelcome }: LoginViewProps) {
                 </div>
               </div>
 
-              {/* Botón visible superior para ir a Welcome */}
               <button
                 type="button"
                 onClick={handleGoWelcome}
@@ -230,7 +249,10 @@ export function LoginView({ onLoginSuccess, onBackToWelcome }: LoginViewProps) {
             </div>
 
             {errorLocal && (
-              <div className="rounded-xl bg-rose-950/80 border border-rose-500/40 px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs font-medium text-rose-200">
+              <div
+                role="alert"
+                className="rounded-xl bg-rose-950/80 border border-rose-500/40 px-3.5 py-2.5 sm:px-4 sm:py-3 text-xs font-medium text-rose-200"
+              >
                 {errorLocal}
               </div>
             )}
@@ -249,7 +271,7 @@ export function LoginView({ onLoginSuccess, onBackToWelcome }: LoginViewProps) {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="ejemplo@ecosat.mx"
+                  placeholder="anaperdomoavila19@gmail.com"
                   className="w-full rounded-xl bg-[#091711] border border-emerald-500/30 px-3.5 sm:px-4 py-2.5 sm:py-3 text-xs sm:text-sm text-white placeholder:text-emerald-100/35 focus:outline-none focus:border-[#5cb838] focus:ring-2 focus:ring-[#5cb838]/25 transition"
                 />
               </div>
@@ -291,7 +313,6 @@ export function LoginView({ onLoginSuccess, onBackToWelcome }: LoginViewProps) {
                 {!cargando && <ArrowRight className="w-4 h-4" />}
               </button>
 
-              {/* Botón visible debajo de Iniciar sesión para ir al inicio de Welcome */}
               <button
                 type="button"
                 onClick={handleGoWelcome}
